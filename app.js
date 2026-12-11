@@ -617,7 +617,7 @@ const GOV = {
   zalog: "https://zalog.minjust.gov.kg/",
   catalog: "https://portal.srs.kg/ru/catalog"
 };
-const SITE = /^https:\/\//.test(location.origin) && !/localhost/.test(location.origin) ? location.origin : "https://jarnama-sayt.netlify.app";
+const SITE = /^https:\/\//.test(location.origin) && !/localhost/.test(location.origin) ? location.origin : "https://elkhabibullaev05-alt.github.io";
 const adLink = a => `${SITE}/#ad-${a.id}`;
 /* phone → international digits for wa.me / tel: (Kyrgyz numbers by default) */
 const telDigits = s => { let d = String(s||"").replace(/\D/g, ""); if (d.length === 10 && d[0] === "0") d = "996" + d.slice(1); else if (d.length === 9) d = "996" + d; return d.length >= 11 && d.length <= 15 ? d : ""; };
