@@ -153,10 +153,10 @@ window.B = {
       if (e.zones.length) ors.push(`attrs->>zone.in.(${e.zones.map(qt).join(",")})`);
       e.groups.forEach(g => g.stems.filter(x => clean(x)).forEach(st => ors.push(g.zone ? `and(title.ilike.*${w(st)}*,attrs->>zone.eq.${qt(g.zone)})` : `title.ilike.*${w(st)}*`)));
       q = q.or(ors.slice(0, 60).join(","));
-      for (const m of e.must) { const c = w(m); if (c) q = q.or(`title.ilike.*${c}*,descr.ilike.*${c}*,attrs->>brand.ilike.*${c}*,attrs->>model.ilike.*${c}*`); }
+      for (const m of e.must) { const vs = (window.QX ? QX.variants(m) : [m]).map(w).filter(Boolean); if (vs.length) q = q.or(vs.flatMap(c => [`title.ilike.*${c}*`, `descr.ilike.*${c}*`, `attrs->>brand.ilike.*${c}*`, `attrs->>model.ilike.*${c}*`]).join(",")); }
     } else {
       const s = clean(f.q || "");
-      if (s) q = q.or(`title.ilike.%${s}%,descr.ilike.%${s}%,attrs->>model.ilike.%${s}%,attrs->>brand.ilike.%${s}%`);
+      if (s) { const groups = window.QX ? QX.expand(s) : [[s]]; for (const g of groups) { const vs = g.map(x => String(x).replace(/[%,()*\\.:"']/g, "")).filter(Boolean); if (vs.length) q = q.or(vs.flatMap(v => [`title.ilike.%${v}%`, `descr.ilike.%${v}%`, `attrs->>model.ilike.%${v}%`, `attrs->>brand.ilike.%${v}%`, `city.ilike.${v}%`]).concat(g.cat && /^[a-z]+$/.test(g.cat) ? [`cat.eq.${g.cat}`] : []).join(",")); } }
     }
     q = f.sort === "cheap" ? q.order("price_usd", { ascending: true }) : f.sort === "dear" ? q.order("price_usd", { ascending: false }) : q.order("created_at", { ascending: false });
     const { data, error, count } = await q.range(offset, offset + PAGE - 1);

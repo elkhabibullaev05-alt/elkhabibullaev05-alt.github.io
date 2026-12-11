@@ -352,7 +352,7 @@ function setCar(p){ carSel = {...carSel, ...p}; ls.set("jcar", carSel); renderCa
   $("#cf-g").onchange = e => setCar({g: e.target.value});
   $("#cf-x").onclick = () => setCar({b: "", m: "", g: ""});
 })();
-const smartQ = () => (cat==="all"||cat==="parts") ? PARTS.expand($("#q").value) : null;
+const smartQ = () => cat==="parts" ? PARTS.expand($("#q").value) : null;
 function renderSmart(){
   const e = smartQ(), box = $("#smart");
   const show = cat==="parts" || !!e;
