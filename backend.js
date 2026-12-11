@@ -259,6 +259,12 @@ window.B = {
       sb.from("topup_requests").select("*").eq("user_id", me.id).order("created_at", { ascending: false }).limit(20)]);
     return { balance: +bal || 0, tx: (tx || []).map(x => ({ ...x, at: Date.parse(x.created_at) })), reqs: reqs || [] };
   },
+  async payCreate(amount){
+    const { data, error } = await sb.functions.invoke("pay-create", { body: { amount } });
+    if (error) { let msg = error.message; try { const j = await error.context.json(); msg = j.error || msg; } catch(_) {} throw new Error(msg); }
+    return data; },
+  async payStatus(oid){ const { data } = await sb.from("payments").select("status,amount").eq("order_id", oid).maybeSingle(); return data; },
+  async buyTop(lid, plan){ const { data, error } = await sb.rpc("buy_top", { lid, plan }); fail(error); return data; },
   async requestTopup(amount, method){ const { error } = await sb.from("topup_requests").insert({ amount, method }); fail(error); },
   async adminTopups(){ const { data, error } = await sb.from("topup_requests").select("id,amount,method,created_at,user_id").eq("status", "new").order("created_at"); fail(error);
     const ids = [...new Set(data.map(r => r.user_id))]; const { data: ps } = ids.length ? await sb.from("profiles").select("id,name").in("id", ids) : { data: [] };

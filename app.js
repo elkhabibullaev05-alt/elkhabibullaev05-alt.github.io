@@ -50,7 +50,7 @@ const L = {
  ru:{cf_brand:"Марка авто",cf_model:"Модель",cf_gen:"Поколение",cf_clear:"Сбросить авто",cf_any:"Все",subsads:"Новое от ваших подписок",follow:"Подписаться",unfollow:"Вы подписаны",followers:"подписчиков",fxb:"Курс валют", near:"Рядом со мной", nearoff:"Убрать «рядом»", youhere:"Вы здесь", nogeo:"Разрешите доступ к местоположению", useful:"Полезное", mortg:"Ипотека-калькулятор", rcheck:"Проверка недвижимости", ah_mm:"Марка, модель", ah_vin:"Проверка авто", ah_cr:"Кредит-калькулятор", ah_new:"Новые объявления", offers:"предложений", permo:"в месяц", tb_home:"Главная", tb_sell:"Продать", tb_chat:"Чаты", tb_me:"Аккаунт",pickb:"Подбор авто",all:"Все",auto:"Авто",parts:"Автозапчасти",shops:"Магазины",realty:"Недвижимость",jobs:"Работа",electronics:"Электроника",services:"Услуги",home:"Для дома",clothes:"Одежда",kids:"Детям",animals:"Животные",
   chats:"Сообщения",login:"Войти",me:"Кабинет",post:"+ Подать объявление",h1:"Всё для жизни в Кыргызстане: машины, квартиры, работа",q:"Toyota Camry, 2-комнатная в Бишкеке…",find:"Найти",city:"Город",pmin:"Цена от, $",pmax:"до, $",sort:"Сортировка",topads:"Поднятые объявления",more:"Показать ещё",foot:"доска объявлений Кыргызстана",rate:"Пересчёт валют по курсу 1 $ ≈ 87 сом",
   anyc:"Весь Кыргызстан",new:"Сначала новые",cheap:"Сначала дешёвые",dear:"Сначала дорогие",found:"Найдено",empty:"Ничего не найдено. Измените фильтры или подайте первое объявление.",load:"Загрузка…",fail:"Не удалось загрузить. Проверьте интернет.",
-  deal:"Договорная",month:"/мес",today:"сегодня",yest:"вчера",views:"просмотров",sample:"Пример",fav:"Избранное",
+  deal:"Договорная",month:"/мес",today:"сегодня",yest:"вчера",views:"просмотров",sample:"Пример",fav:"Избранное",ftog:"Фильтры",recent:"Вы смотрели",
   seller:"Продавец",since:"на сайте с",verified:"Проверенный продавец",allads:"Все объявления продавца",write:"Написать",copy:"Скопировать номер",copied:"Скопировано",
   newad:"Новое объявление",cat:"Категория",title:"Заголовок",price:"Цена",cur:"Валюта",desc:"Описание",name:"Ваше имя",tel:"Телефон",photos:"Фото (до 8)",publish:"Опубликовать",sent:"Объявление опубликовано",need:"Сначала войдите в аккаунт",
   myads:"Мои объявления",profile:"Профиль",save:"Сохранить",saved:"Сохранено",logout:"Выйти",none:"У вас пока нет объявлений.",hidden:"Скрыто",hide:"Скрыть",show:"Показать",del:"Удалить",raise:"Поднять в TOP",
@@ -66,7 +66,7 @@ const L = {
  kg:{cf_brand:"Унаа маркасы",cf_model:"Модели",cf_gen:"Муун",cf_clear:"Унааны тазалоо",cf_any:"Баары",subsads:"Жазылууларыңыздан жаңылар",follow:"Жазылуу",unfollow:"Жазылдыңыз",followers:"жазылуучу",fxb:"Валюта курсу", near:"Жанымда", nearoff:"«Жанымда» өчүрүү", youhere:"Сиз ушундасыз", nogeo:"Жайгашкан жерге уруксат бериңиз", useful:"Пайдалуу", mortg:"Ипотека эсептегич", rcheck:"Мүлктү текшерүү", ah_mm:"Марка, модель", ah_vin:"Унааны текшерүү", ah_cr:"Кредит эсептегич", ah_new:"Жаңы жарнамалар", offers:"сунуш", permo:"айына", tb_home:"Башкы", tb_sell:"Сатуу", tb_chat:"Чаттар", tb_me:"Аккаунт",pickb:"Унаа тандоо",all:"Баары",auto:"Унаа",parts:"Унаа тетиктери",shops:"Дүкөндөр",realty:"Кыймылсыз мүлк",jobs:"Жумуш",electronics:"Электроника",services:"Кызматтар",home:"Үй үчүн",clothes:"Кийим",kids:"Балдарга",animals:"Жаныбарлар",
   chats:"Билдирүүлөр",login:"Кирүү",me:"Кабинет",post:"+ Жарнама берүү",h1:"Кыргызстанда жашоо үчүн баары: унаа, батир, жумуш",q:"Toyota Camry, Бишкекте 2 бөлмөлүү…",find:"Издөө",city:"Шаар",pmin:"Баасы, $ дан",pmax:"чейин, $",sort:"Иреттөө",topads:"Көтөрүлгөн жарнамалар",more:"Дагы көрсөтүү",foot:"Кыргызстандын жарнама тактасы",rate:"Валюта курсу: 1 $ ≈ 87 сом",
   anyc:"Бүт Кыргызстан",new:"Жаңылары",cheap:"Арзандары",dear:"Кымбаттары",found:"Табылды",empty:"Эч нерсе табылган жок. Чыпкаларды өзгөртүңүз же биринчи жарнаманы бериңиз.",load:"Жүктөлүүдө…",fail:"Жүктөлгөн жок. Интернетти текшериңиз.",
-  deal:"Келишим боюнча",month:"/ай",today:"бүгүн",yest:"кечээ",views:"көрүү",sample:"Үлгү",fav:"Тандалгандар",
+  deal:"Келишим боюнча",month:"/ай",today:"бүгүн",yest:"кечээ",views:"көрүү",sample:"Үлгү",fav:"Тандалгандар",ftog:"Чыпкалар",recent:"Сиз караган",
   seller:"Сатуучу",since:"сайтта",verified:"Текшерилген сатуучу",allads:"Сатуучунун бардык жарнамалары",write:"Жазуу",copy:"Номерди көчүрүү",copied:"Көчүрүлдү",
   newad:"Жаңы жарнама",cat:"Категория",title:"Аталышы",price:"Баасы",cur:"Валюта",desc:"Сүрөттөмө",name:"Атыңыз",tel:"Телефон",photos:"Сүрөттөр (8ге чейин)",publish:"Жарыялоо",sent:"Жарнама жарыяланды",need:"Адегенде аккаунтка кириңиз",
   myads:"Менин жарнамаларым",profile:"Профиль",save:"Сактоо",saved:"Сакталды",logout:"Чыгуу",none:"Сизде азырынча жарнама жок.",hidden:"Жашырылган",hide:"Жашыруу",show:"Көрсөтүү",del:"Өчүрүү",raise:"TOPко көтөрүү",
@@ -246,21 +246,25 @@ function openGarage(){
   b.querySelector("#gr-f").onsubmit = e => { e.preventDefault(); const v = id => b.querySelector(id).value.trim(); garage.push({n: v("#gr-n"), p: plateN(v("#gr-p")), v: v("#gr-v").toUpperCase()}); ls.set("jgarage", garage); e.target.reset(); draw(); };
   draw();
 }
+const accNo = id => String(parseInt(String(id || "0").replace(/-/g, "").slice(0, 8), 16) % 1000000).padStart(6, "0");
+const PAYTO = () => (window.JCFG && JCFG.PAY_TO) || (window.CONFIG && CONFIG.PAY_TO) || "";
 async function accHead(b){
   const el = b.querySelector("#acc"), tab = k => { const x = b.querySelector(`[data-tab="${k}"]`); if (x) { x.click(); x.scrollIntoView({behavior: "smooth", block: "start"}); } };
   const ini = (me.name || me.phone || "?").trim().charAt(0).toUpperCase();
-  el.innerHTML = `<div class="acard"><div class="arow"><span class="ava">${esc(ini)}</span><div><b class="anm">${esc(me.name || "—")}</b>${me.verified ? ` <span class="ok">✓ ${t("verified")}</span>` : ""}<div class="meta">${esc(me.phone || "")}</div></div></div>
-  ${B.wallet ? `<div class="abal"><div><span class="meta">${LL("Баланс","Баланс")}</span><b id="acc-bal">…</b></div><button type="button" class="btn red" data-go="wal">${LL("Пополнить","Толуктоо")}</button></div>` : ""}</div>
+  el.innerHTML = `<div class="acard"><div class="arow"><span class="ava">${esc(ini)}</span><div><b class="anm">${esc(me.name || "—")}</b>${me.verified ? ` <span class="ok">✓ ${t("verified")}</span>` : ""}</div></div><div class="arows"><span class="meta">${LL("Номер тел.","Тел. номери")}</span><b>${esc(me.phone || "—")}</b><span class="meta">${LL("Лицевой счёт","Жеке эсеп")}</span><b>${accNo(me.id)}</b></div>
+  ${B.wallet ? `<div class="abal"><div><span class="meta">${LL("Баланс","Баланс")}</span><b id="acc-bal">…</b></div><button type="button" class="btn red" data-go="wal">${LL("Пополнить","Толуктоо")}</button></div><button type="button" class="ahist" data-go="wal">🕘 ${LL("История операций","Операциялар тарыхы")}</button>` : ""}</div>
   <div class="agrid">
    <button type="button" data-go="ads"><i>📋</i>${t("myads")}</button>
    <button type="button" data-go="garage"><i>🚗</i>${LL("Гараж","Гараж")}<em>New</em></button>
    ${B.wallet ? `<button type="button" data-go="wal"><i>⭐</i>${LL("Тарифы и TOP","Тарифтер жана TOP")}</button>` : ""}
+   ${B.wallet ? `<button type="button" data-go="wal"><i>🧾</i>${LL("Мои заявки","Менин арыздарым")}</button>` : ""}
    <button type="button" data-go="ord"><i>📦</i>${t("orders")}</button>
    <button type="button" data-go="shop"><i>🏪</i>${t("myshop")}</button>
    <button type="button" data-go="fav"><i>♡</i>${t("fav")}</button>
    <button type="button" data-go="cour"><i>🛵</i>${t("courierTab")}</button>
    <button type="button" data-go="prof"><i>⚙️</i>${t("profile")}</button>
   </div>
+  ${B.wallet ? `<button type="button" class="atar" data-go="wal"><div><b>${LL("Тарифы Jarnama","Jarnama тарифтери")}</b><div>${LL("Ваше объявление — первым в поиске","Жарнамаңыз — издөөдө биринчи")}</div></div><span>⭐ ›</span></button>` : ""}
   <button type="button" class="afin" data-go="credit"><div><b>${LL("Автофинансирование и ипотека","Авто каржылоо жана ипотека")}</b><div>${LL("Посчитайте платёж в месяц","Айлык төлөмдү эсептеңиз")}</div></div><span>💳 ›</span></button>`;
   el.onclick = e => { const x = e.target.closest("[data-go]"); if (!x) return; const k = x.dataset.go;
     if (k === "garage") openGarage(); else if (k === "credit") openCredit(); else if (k === "fav") { dlg.close(); const f = $('#cats [data-c="fav"]'); if (f) f.click(); } else tab(k); };
@@ -372,8 +376,23 @@ async function load(reset=true){
     $("#more").classList.toggle("hide", !r.more);
     lastTotal = r.total ?? feed.length; $("#count").textContent = `${t("found")}: ${lastTotal}`;
     $("#status").textContent = "";
-    renderGrid();
+    renderGrid(); homeExtras();
   } catch(e) { if (my===seq) $("#status").textContent = t("fail"); console.error(e); }
+}
+
+/* ---- home extras for first-time users ---- */
+function rememberSeen(a){ try { const keep = {id:a.id, title:a.title, price:a.price, cur:a.cur, price_usd:a.price_usd, cat:a.cat, city:a.city, attrs:a.attrs, photos:a.photos, created_at:a.created_at, views:a.views, user_id:a.user_id}; const arr = ls.get("jseen", []).filter(x => x && x.id !== a.id); arr.unshift(keep); ls.set("jseen", arr.slice(0, 12)); } catch(e) {} }
+function homeExtras(){
+  /* how many filters are on: shown on the "Filters" button */
+  const n = [+$("#pmin").value > 0, +$("#pmax").value > 0, ($("#sort").value || "new") !== "new"].filter(Boolean).length + Object.values(af || {}).filter(v => v !== "" && v != null).length;
+  const fn = $("#f-n"); if (fn) { fn.hidden = !n; fn.textContent = n; }
+  const plain = cat === "all" && !$("#q").value.trim() && !$("#city").value && !n;
+  /* recently viewed */
+  const seen = plain ? ls.get("jseen", []).filter(x => x && x.id) : [];
+  const rs = $("#recent-sec"); if (rs) { rs.classList.toggle("hide", seen.length < 1); if (seen.length) { seen.forEach(x => { if (!cache.has(x.id)) cache.set(x.id, x); }); $("#recent").innerHTML = seen.map(cardHtml).join(""); } }
+  /* young marketplace: say so honestly and invite the first sellers */
+  const fa = $("#firstad"); if (fa) { const show = plain && lastTotal < 30; fa.style.display = show ? "block" : "none";
+    if (show) { fa.innerHTML = '<b>👋 ' + LL("Jarnama.kg только открылся","Jarnama.kg жаңы гана ачылды") + '</b>' + LL("Подать объявление — бесплатно и за 2 минуты: фото, цена, телефон. Покупатели пишут вам в WhatsApp или звонят.","Жарнама берүү — акысыз жана 2 мүнөттө: сүрөт, баа, телефон. Сатып алуучулар сизге WhatsAppка жазышат же чалышат.") + '<br><button class="btn red" type="button" id="fa-go">+ ' + LL("Подать объявление бесплатно","Акысыз жарнама берүү") + '</button>'; const go = fa.querySelector("#fa-go"); if (go) go.onclick = () => $("#b-post").click(); } }
 }
 let tops = [];
 async function renderTops(fetch){
@@ -538,14 +557,14 @@ async function openAd(id){
   let a = cache.get(id);
   try { a = await B.get(id) || a; } catch(e) {}
   if (!a) return;
-  B.view(id).catch(()=>{});
+  B.view(id).catch(()=>{}); rememberSeen(a);
   const specs = (FIELDS[a.cat]||[]).map(f=>[fl(f), a.attrs?.[f[0]]]).filter(x=>x[1]!==undefined&&x[1]!==""&&typeof x[1]!=="object").map(x=>[x[0], typeof x[1]==="string" ? ot(x[1]) : x[1]]);
   const n = Math.max(1,(a.photos||[]).length), s = a.seller || {};
   const mine = me && me.id === a.user_id;
   const b = openDlg(a.title, `${a.video?`<video class="advideo" src="${esc(B.videoUrl(a.video))}" controls playsinline preload="metadata"></video>`:""}${viewHtml(a)}<div class="gal">${Array.from({length:n},(_,i)=>`<div>${pic(a,i)}</div>`).join("")}</div>
   <div class="price" style="margin-top:14px;font-size:26px;white-space:normal">${priceHtml(a)}</div>
   <div class="meta">${esc(a.city)} · ${when(a.created_at)} · ${fmt(a.views||0)} ${t("views")}${a.sample?" · "+t("sample"):""}</div>
-  ${contactHtml(a, mine)}
+  ${contactHtml(a, mine)}${SAFE()}
   <div class="specs">${specs.map(([k,v])=>`<div>${esc(k)}<b>${esc(k.includes("км")?fmt(v):v)}</b></div>`).join("")}</div>
   ${docsBox(a)}
   ${paintView(a.attrs?.paint)}
@@ -622,6 +641,7 @@ const SITE = /^https:\/\//.test(location.origin) && !/localhost/.test(location.o
 const adLink = a => `${SITE}/#ad-${a.id}`;
 /* phone → international digits for wa.me / tel: (Kyrgyz numbers by default) */
 const telDigits = s => { let d = String(s||"").replace(/\D/g, ""); if (d.length === 10 && d[0] === "0") d = "996" + d.slice(1); else if (d.length === 9) d = "996" + d; return d.length >= 11 && d.length <= 15 ? d : ""; };
+const SAFE = () => '<p class="meta safe">🛡 ' + LL("Не переводите предоплату незнакомым. Смотрите товар вживую и проверяйте документы.","Тааныбаган адамга алдын ала акча которбоңуз. Буюмду өз көзүңүз менен көрүп, документтерин текшериңиз.") + '</p>';
 function contactHtml(a, mine){
   const d = telDigits(a.tel), msg = encodeURIComponent(LL("Здравствуйте! Пишу по объявлению на Jarnama.kg: ","Саламатсызбы! Jarnama.kg'деги жарнама боюнча жазып жатам: ") + a.title + "\n" + adLink(a));
   return `<div class="contact">
@@ -709,6 +729,45 @@ function fieldHtml(f, v, tk){
   const inp = type==="sel" ? `<select id="${id}"><option value=""></option>${opts.map(o=>`<option value="${esc(o)}"${o===v?" selected":""}>${esc(ot(o))}</option>`).join("")}</select>` : `<input id="${id}" ${type==="num"?'type="number" inputmode="numeric" min="0"':'maxlength="40"'} value="${esc(v??"")}">`;
   return `<label><span>${esc(fl(f))}</span>${inp}</label>`;
 }
+
+/* Post form layout for first-time sellers:
+   1) photos come first (ads without photos are rarely opened);
+   2) only the fields a buyer really needs stay open, the rest fold into "more";
+   3) video / 360° / panoramas / address fold into one optional block;
+   4) price currency follows the section (cars and flats in $, the rest in som). */
+function postLayout(b, saved){
+  const form = b.querySelector("#pf"); if (!form) return;
+  const ph = b.querySelector("#p-photo")?.closest(".full"), th = b.querySelector("#p-thumbs"), big = b.querySelector("#p-big")?.closest(".full");
+  if (ph && big) { ph.id = "p-ph1"; ph.classList.add("ph1"); const hint = document.createElement("small"); hint.className = "meta"; hint.textContent = LL("Начните с фото — первое фото станет обложкой. Можно до 8.","Сүрөттөн баштаңыз — биринчи сүрөт мукаба болот. 8ге чейин болот."); ph.appendChild(hint); big.after(ph); if (th) ph.after(th); }
+  const city = b.querySelector("#p-city"); if (city && saved && saved.city && [...city.options].some(o => o.value === saved.city)) city.value = saved.city;
+  const ti = b.querySelector("#p-title"); if (ti) ti.placeholder = LL("Например: Hyundai Porter 2015 или 2-комн. квартира","Мисалы: Hyundai Porter 2015 же 2 бөлмөлүү батир");
+  /* optional extras */
+  const extras = [b.querySelector("#p-video")?.closest(".full"), b.querySelector(".v3dform"), b.querySelector("#p-locm")?.closest(".full"), b.querySelector("#p-addrw"), b.querySelector("#p-mapw")].filter(Boolean);
+  if (extras.length) { const det = document.createElement("details"); det.className = "full optbox"; det.innerHTML = '<summary>➕ ' + LL("Видео, 360°, панорамы, адрес на карте","Видео, 360°, панорама, картадагы дарек") + ' <small>' + LL("необязательно","милдеттүү эмес") + '</small></summary>'; const anchor = b.querySelector("#p-err"); anchor.before(det); extras.forEach(e => det.appendChild(e)); }
+  /* currency follows the section until the seller picks one */
+  const cur = b.querySelector("#p-cur"), catSel = b.querySelector("#p-cat"); let curTouched = false;
+  const setCur = () => { if (!curTouched && cur && catSel) cur.value = ["auto","realty"].includes(catSel.value) ? "USD" : "KGS"; };
+  if (cur) cur.addEventListener("change", () => { curTouched = true; });
+  if (catSel) catSel.addEventListener("change", setCur); b.querySelectorAll("#p-big button").forEach(x => x.addEventListener("click", () => setTimeout(setCur, 0))); setCur();
+  /* fold secondary characteristics */
+  const box = b.querySelector("#p-attrs"); if (!box) return;
+  const KEEP = new Set(["vtype","brand","model","gen","year","km","engine","gear","fuel","hours","payload","kind","vin","rooms","area","floor","deal","type","part","cond","size","salary","cad","ppick","land","sub","mem"]);
+  let busy = false;
+  const fold = () => {
+    if (busy || box.querySelector(":scope > details.moreattr")) return;
+    const kids = [...box.children]; if (kids.length < 6) return;
+    const out = kids.filter(el => { if (el.matches("fieldset.docs")) return false; const ins = [...el.querySelectorAll("[id^=fa-]")]; if (!ins.length) return el.id === "fa-paint"; if (ins.some(i => i.required)) return false; return !ins.some(i => KEEP.has(i.id.slice(3))); });
+    if (out.length < 2) return;
+    busy = true;
+    const det = document.createElement("details"); det.className = "full moreattr";
+    det.innerHTML = '<summary>⚙ ' + LL("Ещё характеристики","Дагы мүнөздөмөлөр") + ' <small>' + LL("необязательно, но покупатели чаще звонят","милдеттүү эмес, бирок сатып алуучулар көбүрөөк чалышат") + '</small></summary><div class="form"></div>';
+    const inner = det.querySelector("div"); const docs = box.querySelector(":scope > fieldset.docs");
+    (docs || null) ? docs.after(det) : box.appendChild(det);
+    out.forEach(el => inner.appendChild(el));
+    busy = false;
+  };
+  new MutationObserver(() => fold()).observe(box, {childList: true}); fold();
+}
 function openPost(){
   if (needLogin()) return;
   const d = ls.get("jd",{});
@@ -728,7 +787,7 @@ function openPost(){
   <label><span>${t("tel")}</span><input id="p-tel" type="tel" required maxlength="25" placeholder="+996 555 123 456" value="${esc(me.phone||d.tel||"")}"></label>
   <div class="full"><span class="meta">${t("photos")} <span id="p-pn">0/8</span></span><div class="pbtns"><label class="btn soft">🖼 ${LL("Из галереи","Галереядан")}<input id="p-photo" type="file" accept="image/*" multiple hidden></label><label class="btn soft">📷 ${LL("Сфотографировать","Сүрөткө тартуу")}<input id="p-cam" type="file" accept="image/*" capture="environment" hidden></label></div></div>
   <div class="full thumbs" id="p-thumbs"></div>
-  <div class="full"><span class="meta">${LL("Видео (до 60 сек, до 50 МБ)","Видео (60 сек, 50 МБге чейин)")}</span><div class="pbtns"><label class="btn soft">🎞 ${LL("Из галереи","Галереядан")}<input id="p-video" type="file" accept="video/*" hidden></label><label class="btn soft">🎥 ${LL("Снять видео","Видео тартуу")}<input id="p-vcam" type="file" accept="video/*" capture="environment" hidden></label></div><small class="meta" id="p-vhint">${LL("Снимите машину вертикально — так видео сразу подойдёт для Instagram Reels.","Унааны тигинен тартыңыз — видео Instagram Reels үчүн дароо ылайыктуу болот.")}</small></label>
+  <div class="full"><span class="meta">${LL("Видео (до 60 сек, до 50 МБ)","Видео (60 сек, 50 МБге чейин)")}</span><div class="pbtns"><label class="btn soft">🎞 ${LL("Из галереи","Галереядан")}<input id="p-video" type="file" accept="video/*" hidden></label><label class="btn soft">🎥 ${LL("Снять видео","Видео тартуу")}<input id="p-vcam" type="file" accept="video/*" capture="environment" hidden></label></div><small class="meta" id="p-vhint">${LL("Снимите машину вертикально — так видео сразу подойдёт для Instagram Reels.","Унааны тигинен тартыңыз — видео Instagram Reels үчүн дароо ылайыктуу болот.")}</small></div>
   <div class="full v3dform"><span class="meta"><b>🔄 360° ${LL("обзор","көрүнүш")}</b> — ${LL("покупатель сам крутит вещь пальцем","сатып алуучу буюмду манжасы менен айлантат")}</span>
   <div class="pbtns"><label class="btn soft">🎞 ${LL("Видео из галереи","Галереядан видео")}<input id="p-spin" type="file" accept="video/*" hidden></label><label class="btn soft">🎥 ${LL("Снять круг","Айланып тартуу")}<input id="p-spincam" type="file" accept="video/*" capture="environment" hidden></label></div>
   <small class="meta" id="p-spinh">${LL("Медленно обойдите машину (или вещь) по кругу за 20–40 секунд, телефон на уровне фар, вещь всё время в центре кадра. Салон, багажник и под капотом — снимите отдельными фото или панорамой ниже.","Унааны (же буюмду) 20–40 секундда жай айланып чыгыңыз, телефон фаралардын деңгээлинде, буюм дайыма кадрдын ортосунда. Салон, багажник жана капоттун астын өзүнчө сүрөт же панорама менен тартыңыз.")}</small>
@@ -739,6 +798,7 @@ function openPost(){
   <div class="thumbs" id="p-panoth"></div></div>
   <div class="full err" id="p-err"></div>
   <div class="full"><button class="btn red" id="p-go">${t("publish")}</button></div></form>`, "");
+  postLayout(b, d);
   const tkOf = lbl => (CARS.TYPES.find(x => x[1] === lbl) || ["car"])[0];
   const vtk = () => tkOf(b.querySelector("#fa-vtype")?.value);
   const attrs = () => { const c = b.querySelector("#p-cat").value, box = b.querySelector("#p-attrs");
@@ -855,9 +915,10 @@ function openPost(){
     if (at.cad !== undefined) { at.cad = DOC.cad(at.cad); if (!DOC.cadOk(at.cad)) { err.textContent = LL("Кадастровый номер в формате 1-04-07-0012-0045 — или оставьте поле пустым","Кадастрдык номер 1-04-07-0012-0045 түрүндө — же бош калтырыңыз"); return; } }
     if (locm === "addr" && v("#p-addr")) at.address = v("#p-addr");
     const data = {cat:c, title:v("#p-title"), price:+v("#p-price")||0, cur:v("#p-cur"), city:v("#p-city"), descr:v("#p-desc"), attrs:at, tel:v("#p-tel"), ...(locm === "map" && ll ? {lat:ll[0], lon:ll[1]} : {})};
+    if (!files.length && !b.dataset.nophotoOk) { b.dataset.nophotoOk = "1"; err.innerHTML = LL("📷 Без фото объявление почти никто не открывает. Добавьте хотя бы 1 фото вверху — или нажмите «Опубликовать» ещё раз.","📷 Сүрөтсүз жарнаманы дээрлик эч ким ачпайт. Жогору жактан жок дегенде 1 сүрөт кошуңуз — же «Жарыялоо» дегенди дагы бир басыңыз."); b.querySelector("#p-ph1")?.scrollIntoView({behavior:"smooth", block:"center"}); return; }
     go.disabled = true; err.textContent = "…";
     try {
-      ls.set("jd",{name:v("#p-name"), tel:data.tel});
+      ls.set("jd",{name:v("#p-name"), tel:data.tel, city:data.city});
       if (v("#p-name") !== me.name) await B.saveProfile({name:v("#p-name"), phone:me.phone||data.tel}).catch(()=>{});
       if (video) err.textContent = LL("Загружаем видео…","Видео жүктөлүүдө…");
       if (spin || panos.length) err.textContent = LL("Загружаем 360° и панорамы…","360° жана панорамалар жүктөлүүдө…");
@@ -1000,11 +1061,25 @@ function openVin(){
 async function walletTab(el){
   el.innerHTML = `<p class="meta">${t("load")}</p>`;
   const w = await B.wallet().catch(()=>({balance:0, tx:[], reqs:[]}));
-  const kinds = {topup:t("topup"), vin:t("vincheck"), refund:"↩"};
-  el.innerHTML = `<div class="meta">${t("balance")}</div><div class="bal">${esc(fmt(w.balance))} ${t("som")}</div>
+  const kinds = {topup:t("topup"), vin:t("vincheck"), refund:"↩", top:"⭐ TOP"};
+  const acc = accNo(me && me.id), payTo = PAYTO();
+  const how = '<div class="payhow"><b>' + LL("Как пополнить баланс","Балансты кантип толуктоо") + '</b><ol>'
+    + (payTo ? '<li>' + LL("Переведите сумму через MBank на","MBank аркылуу суммааны которуңуз:") + ' <b>' + esc(payTo) + '</b></li>' : '<li>' + LL("Реквизиты для оплаты появятся здесь в ближайшее время.","Төлөм реквизиттери жакында бул жерде пайда болот.") + '</li>')
+    + '<li>' + LL("В комментарии к переводу напишите ваш лицевой счёт:","Которуунун комментарийине жеке эсебиңизди жазыңыз:") + ' <b class="accno">' + acc + '</b></li>'
+    + '<li>' + LL("Нажмите «Отправить заявку» ниже — баланс пополнится после проверки.","Төмөндөгү «Арыз жөнөтүү» баскычын басыңыз — текшерүүдөн кийин баланс толукталат.") + '</li></ol></div>';
+  const tariffs = '<div class="tariffs"><b>' + LL("Тарифы","Тарифтер") + '</b>' + PLANS.map(p => '<div class="li"><span class="grow">' + esc(t(p[0])) + '</span><b>' + fmt(p[2]) + ' ' + t("som") + '</b></div>').join("") + '<p class="meta">' + LL("Подключить TOP: откройте своё объявление → «Поднять в TOP» → отправьте заявку. Оплата — переводом, как написано выше.","TOP кошуу: жарнамаңызды ачыңыз → «TOPко көтөрүү» → арыз жөнөтүңүз. Төлөм — жогоруда жазылгандай которуу менен.") + '</p></div>';
+  const online = !!(window.JCFG && JCFG.ONLINE_PAY);
+  const payBox = '<div class="paybox"><b>' + LL("Пополнить баланс онлайн","Балансты онлайн толуктоо") + '</b><div class="amts">' + [200,500,1000,2000].map(v => '<button type="button" class="chip" data-amt="' + v + '">' + fmt(v) + '</button>').join("") + '</div><label><span>' + LL("Сумма, сом","Сумма, сом") + '</span><input id="pay-a" type="number" min="50" max="150000" step="10" value="500"></label><button type="button" class="btn red" id="pay-go">' + LL("Оплатить","Төлөө") + '</button><p class="meta">' + LL("MBank, O!Деньги, Оптима, Бакай и другие банки. Баланс пополнится сам за несколько секунд.","MBank, O!Деньги, Оптима, Бакай жана башка банктар. Баланс бир нече секундда өзү толукталат.") + '</p></div>';
+  el.innerHTML = `<div class="meta">${t("balance")}</div><div class="bal">${esc(fmt(w.balance))} ${t("som")}</div><div class="meta">${LL("Лицевой счёт","Жеке эсеп")}: <b>${acc}</b></div>${online ? payBox : how}${tariffs}
   <h3>${t("topupreq")}</h3><form class="form" id="wt"><label><span>${t("amount")}</span><input id="wt-a" type="number" min="100" step="100" value="500" required></label><label><span>${t("paym")}</span><select id="wt-m"><option value="mbank">MBank</option><option value="odengi">O!Dengi</option><option value="elsom">Элсом</option><option value="cash">Наличными</option></select></label><p class="full meta">${esc(B.payNote||"")}</p><div class="full"><button class="btn red">${t("topup")}</button></div></form>
   ${(w.reqs||[]).length?`<h3>${t("topups")}</h3><div class="list">${w.reqs.map(r=>`<div class="li"><span class="grow">${esc(fmt(r.amount))} ${t("som")} · ${esc(r.method)}</span><span class="st st-${r.status==="done"?"delivered":r.status==="new"?"new":"cancelled"}">${esc(r.status)}</span></div>`).join("")}</div>`:""}
   <h3>${t("txs")}</h3>${(w.tx||[]).length?`<div class="list">${w.tx.map(x=>`<div class="li"><span class="grow">${esc(kinds[x.kind]||x.kind)} ${x.note?`<span class="meta">${esc(x.note)}</span>`:""}<br><span class="meta">${when(x.at)}</span></span><b>${x.amount>0?"+":""}${esc(fmt(x.amount))}</b></div>`).join("")}</div>`:`<p class="meta">—</p>`}`;
+  if (online) {
+    el.querySelectorAll("[data-amt]").forEach(x => x.onclick = () => { el.querySelector("#pay-a").value = x.dataset.amt; });
+    el.querySelector("#pay-go").onclick = () => startPay(+el.querySelector("#pay-a").value, () => walletTab(el));
+    const wt = el.querySelector("#wt"); if (wt) { const h = wt.previousElementSibling; if (h && h.tagName === "H3") h.remove(); wt.remove(); }
+    return;
+  }
   el.querySelector("#wt").onsubmit = async e => { e.preventDefault(); try { await B.requestTopup(+el.querySelector("#wt-a").value, el.querySelector("#wt-m").value); toast(t("topsent")); walletTab(el); } catch(x){ toast(x.message); } };
 }
 
@@ -1076,11 +1151,40 @@ async function adminMore(el){
   el.querySelectorAll("[data-code]").forEach(x=>x.onclick=async()=>{try{x.textContent=await B.courierCode(x.dataset.code);}catch(e){toast(e.message)}});
   el.querySelector("#nc").onsubmit = async e => { e.preventDefault(); try { const code = await B.createCourier(el.querySelector("#nc-n").value.trim(), el.querySelector("#nc-p").value.trim()); await refreshCouriers(); adminMore(el); el.querySelector("#nc-o") && (el.querySelector("#nc-o").innerHTML = `${t("code_is")}: <b>${esc(code)}</b>`); toast(`${t("code_is")}: ${code}`); } catch(x){ toast(x.message); } };
 }
+const BANKS = { mbank:["MBank","#00a3ff"], odengi:["O!Деньги","#e4007c"], megapay:["MegaPay","#00b050"], optima:["Optima Bank","#e30613"], bakai:["Bakai Bank","#0d2a6b"], kicb:["KICB","#003b71"], demir:["Demir Bank","#d4002a"], aiyl:["Айыл Банк","#1a7f37"], rsk:["РСК Банк","#00843d"], elcart:["Элкарт","#2b5ca8"], balance:["Balance.kg","#6c2bd9"] };
+const isPhone = () => /Android|iPhone|iPad/i.test(navigator.userAgent);
+async function startPay(amount, done){
+  if (needLogin()) return;
+  if (!(amount >= 50 && amount <= 150000)) { toast(LL("Сумма от 50 до 150 000 сом","Сумма 50дөн 150 000 сомго чейин")); return; }
+  let p; try { p = await B.payCreate(amount); } catch(x){ toast(x.message); return; }
+  const links = Object.entries(p.app_links || {});
+  const bank = ([k, u]) => { const b = BANKS[k] || [k.charAt(0).toUpperCase() + k.slice(1), "#555"]; return '<a class="bank" href="' + esc(u) + '"><i style="background:' + b[1] + '">' + esc(b[0].charAt(0)) + '</i>' + esc(b[0]) + '</a>'; };
+  const bx = openDlg(LL("Оплата ","Төлөм ") + fmt(amount) + " " + t("som"),
+    (p.testing ? '<p class="meta">🧪 ' + LL("Тестовый режим — деньги не списываются","Тест режими — акча чегерилбейт") + '</p>' : "")
+    + (isPhone() && links.length ? '<p>' + LL("Выберите свой банк — откроется приложение, подтвердите оплату:","Банкыңызды тандаңыз — тиркеме ачылат, төлөмдү ырастаңыз:") + '</p><div class="banks">' + links.map(bank).join("") + '</div>' : "")
+    + '<a class="btn soft full" target="_blank" rel="noopener" href="' + esc(p.checkout_url) + '">' + (isPhone() ? LL("Другой банк или QR-код","Башка банк же QR-код") : LL("Показать QR-код для оплаты","Төлөм үчүн QR-кодду көрсөтүү")) + '</a>'
+    + '<p class="paywait meta">⏳ ' + LL("Ждём подтверждения от банка…","Банктан ырастоону күтүп жатабыз…") + '</p>');
+  watchPay(p.order_id, bx, done);
+}
+function watchPay(oid, bx, done){
+  let n = 0; const tick = async () => {
+    if (n++ > 600 || (bx && !bx.isConnected)) return;
+    const s = await B.payStatus(oid).catch(() => null);
+    if (s && s.status === "COMMITTED") { toast("✅ " + LL("Баланс пополнен: +","Баланс толукталды: +") + fmt(s.amount) + " " + t("som")); try { dlg.close(); } catch(_) {} done && done(); return; }
+    if (s && /FAILED|EXPIRED|CANCELLED/.test(s.status)) { const w = bx && bx.querySelector(".paywait"); if (w) w.textContent = "❌ " + LL("Оплата не прошла. Попробуйте ещё раз.","Төлөм өтпөй калды. Кайра аракет кылыңыз."); return; }
+    setTimeout(tick, 3000); };
+  setTimeout(tick, 3000);
+}
+(function(){ const q = new URLSearchParams(location.search), oid = q.get("paid"); if (!oid) return; history.replaceState(null, "", location.pathname);
+  setTimeout(() => { if (window.B && B.payStatus) watchPay(oid, null, () => { if (me) openMe("wal"); }); }, 2500); })();
 function openTop(id){
   let plan = "top7";
   const b = openDlg(t("topt"), `<p>${t("topd")}</p><div class="plans">${PLANS.map(([k,,p])=>`<button class="plan${k===plan?" on":""}" data-p="${k}"><b>${p} ${t("som")}</b>${t(k)}</button>`).join("")}</div><p class="meta">${B.payNote?esc(B.payNote):""}</p><button class="btn red" id="tp-go">${t("sendreq")}</button>`);
   b.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{plan=x.dataset.p;b.querySelectorAll("[data-p]").forEach(y=>y.classList.toggle("on",y===x))});
-  b.querySelector("#tp-go").onclick = async e => { e.target.disabled = true; try { await B.requestTop(id, plan); toast(t("reqsent")); openMe(); } catch(x){ toast(x.message); e.target.disabled = false; } };
+  if (B.buyTop) { const go = b.querySelector("#tp-go"); const lab = () => { const p = PLANS.find(x => x[0] === plan); go.textContent = LL("Подключить за ","Кошуу: ") + fmt(p[2]) + " " + t("som"); }; lab(); b.querySelectorAll("[data-p]").forEach(x => x.addEventListener("click", lab)); const pn = b.querySelector(".plans + .meta"); if (pn) pn.textContent = LL("Сумма спишется с баланса. TOP включится сразу.","Сумма баланстан чегерилет. TOP дароо күйөт."); }
+  b.querySelector("#tp-go").onclick = async e => { e.target.disabled = true;
+    if (B.buyTop) { try { const left = await B.buyTop(id, plan); toast(LL("TOP подключён. Остаток: ","TOP кошулду. Калдык: ") + fmt(left) + " " + t("som")); dlg.close(); load && load(); } catch(x){ if (/NO_FUNDS/.test(x.message)) { toast(LL("Недостаточно средств — пополните баланс","Каражат жетишсиз — балансты толуктаңыз")); openMe("wal"); } else { toast(x.message); e.target.disabled = false; } } return; }
+    try { await B.requestTop(id, plan); toast(t("reqsent")); openMe(); } catch(x){ toast(x.message); e.target.disabled = false; } };
 }
 
 /* ---------- chat ---------- */
@@ -1170,7 +1274,8 @@ $("#b-near").onclick = () => {
   }, () => { b.disabled = false; toast(t("nogeo")); }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
 };
 $("#home").onclick = e => { e.preventDefault(); cat="all"; sub=""; $("#q").value=""; fillStatic(); reload(); };
-function relang(){ try { $("#count").textContent = `${t("found")}: ${lastTotal}`; renderGrid(); } catch(e) {} }
+function relang(){ try { $("#count").textContent = `${t("found")}: ${lastTotal}`; renderGrid(); homeExtras(); } catch(e) {} }
+$("#f-tog").onclick = () => document.querySelector(".filters").classList.toggle("fopen");
 $("#l-ru").onclick = () => { lang="ru"; ls.set("jl",lang); fillStatic(); relang(); };
 $("#l-kg").onclick = () => { lang="kg"; ls.set("jl",lang); fillStatic(); relang(); };
 $("#l-uz").onclick = () => { lang="uz"; ls.set("jl",lang); fillStatic(); relang(); };

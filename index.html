@@ -296,6 +296,36 @@ body{padding-bottom:76px}.card.wide .wpr{font-size:18px}}
 @media(max-width:600px){.smart{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.stack td:empty{display:none}.form{grid-template-columns:minmax(0,1fr)}.f{flex:1 1 40%}.f input{width:100%}.top .btn{flex:1 1 40%;padding:10px 8px;font-size:14px}.top #b-post{flex-basis:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.price{font-size:15px}.cb{padding:10px}.meta{font-size:13px}.strip .card{flex-basis:190px}}
 @media(max-width:360px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+/* ---- first-time-user layout (mobile) ---- */
+.optbox,.moreattr{border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
+.optbox>summary,.moreattr>summary{cursor:pointer;padding:14px 0;font-weight:700;list-style:none}
+.optbox>summary small,.moreattr>summary small{display:block;font-weight:500;color:var(--mut);font-size:12px;margin-top:2px}
+.optbox[open],.moreattr[open]{padding-bottom:12px}
+.moreattr .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph1{border:2px dashed var(--red);border-radius:14px;padding:12px;background:#d8102a0a}
+.ph1 .pbtns .btn{min-height:52px;font-size:16px}
+#f-tog{display:none}
+.fcount{background:var(--red);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
+.firstad{display:none;margin:10px 0;padding:14px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.4}
+.firstad b{display:block;margin-bottom:6px}
+.firstad .btn{margin-top:10px}
+.recent h2{margin-top:8px}
+@media(max-width:700px){
+ #b-chat,#b-me,#b-post{display:none}
+ header h1{display:none}
+ .cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible;padding:12px 0 14px}
+ .cat{min-width:0;padding:8px 2px;font-size:10.5px;gap:4px;border-radius:12px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;text-align:center}
+ .filters{gap:8px;padding-top:12px}.filters>.f:first-child{flex:1 1 100%}.filters>.f:first-child select{width:100%}
+ #f-tog,#b-near{flex:1 1 0;justify-content:center;min-height:44px}
+ .cat svg{width:24px;height:24px}
+ #f-tog{display:inline-flex}
+ .filters:not(.fopen) .f.fx,.filters:not(.fopen) .attrf{display:none!important}
+}.arows{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 4px;font-size:15px}.arows b{font-weight:600}
+.ahist{background:none;border:0;color:#4aa3ff;font-weight:600;font-size:15px;padding:10px 0 0;cursor:pointer;text-align:left}
+.atar{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;border-radius:16px;padding:16px;margin:10px 0;background:var(--soft);color:inherit;cursor:pointer;font-size:14px}.atar b{font-size:17px;display:block;margin-bottom:2px}.atar span{font-size:22px}
+.payhow{margin:14px 0;padding:14px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.45}.payhow ol{margin:8px 0 0;padding-left:20px}.payhow li{margin:4px 0}.accno{font-size:18px;letter-spacing:.06em}
+.tariffs{margin:6px 0 14px}.tariffs .li{display:flex;padding:10px 0;border-bottom:1px solid var(--line)}.paybox{margin:14px 0;padding:14px;border-radius:14px;background:var(--soft);display:grid;gap:10px}.amts{display:flex;gap:8px;flex-wrap:wrap}.amts .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer}
+.banks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.bank{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;font-weight:600}.bank i{width:32px;height:32px;border-radius:10px;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800}.btn.full{display:block;text-align:center;width:100%;box-sizing:border-box}.paywait{text-align:center;margin-top:12px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
@@ -327,10 +357,11 @@ body{padding-bottom:76px}.card.wide .wpr{font-size:18px}}
 <div class="tiles"><button type="button" data-ru="credit"><i>🏦</i><span data-t="mortg">Ипотека-калькулятор</span></button><button type="button" data-ru="check"><i>📜</i><span data-t="rcheck">Проверка недвижимости</span></button><button type="button" data-ru="near"><i>📍</i><span data-t="near">Рядом со мной</span></button><button type="button" data-ru="fx"><i>💱</i><span data-t="fxb">Курс валют</span></button></div></section>
 <div class="filters">
 <label class="f"><span data-t="city">Город</span><select id="city"></select></label>
+<button type="button" class="chip" id="f-tog">⚙ <span data-t="ftog">Фильтры</span><span class="fcount" id="f-n" hidden></span></button>
 <button type="button" class="chip near" id="b-near">📍 <span data-t="near">Рядом со мной</span></button>
-<label class="f"><span data-t="pmin">Цена от, $</span><input id="pmin" type="number" inputmode="numeric" min="0" placeholder="0"></label>
-<label class="f"><span data-t="pmax">до, $</span><input id="pmax" type="number" inputmode="numeric" min="0" placeholder="∞"></label>
-<label class="f"><span data-t="sort">Сортировка</span><select id="sort"></select></label>
+<label class="f fx"><span data-t="pmin">Цена от, $</span><input id="pmin" type="number" inputmode="numeric" min="0" placeholder="0"></label>
+<label class="f fx"><span data-t="pmax">до, $</span><input id="pmax" type="number" inputmode="numeric" min="0" placeholder="∞"></label>
+<label class="f fx"><span data-t="sort">Сортировка</span><select id="sort"></select></label>
 <div class="carf hide" id="carf">
 <label class="f ac"><span data-t="cf_brand">Марка</span><input id="cf-b" autocomplete="off" placeholder="Hyundai"><div class="acl" hidden></div></label>
 <label class="f ac"><span data-t="cf_model">Модель</span><input id="cf-m" autocomplete="off" placeholder="Sonata"><div class="acl" hidden></div></label>
@@ -344,10 +375,12 @@ body{padding-bottom:76px}.card.wide .wpr{font-size:18px}}
 <section id="subs-sec" class="hide"><h2 class="sec"><span>❤</span> <i data-t="subsads" style="font-style:normal">Новое от ваших подписок</i></h2><div class="strip" id="subs"></div></section>
 <section id="tops-sec" class="hide"><h2 class="sec"><span>TOP</span> <i data-t="topads" style="font-style:normal">Поднятые объявления</i></h2><div class="strip" id="tops"></div></section>
 <h2 class="sec hide" id="ah-new" data-t="ah_new">Новые объявления</h2>
+<section class="recent hide" id="recent-sec"><h2 class="sec"><span>👁</span> <i data-t="recent" style="font-style:normal">Вы смотрели</i></h2><div class="strip" id="recent"></div></section>
 <div class="bar"><span id="count"></span><span class="row"><span id="status"></span><button class="chip on" id="v-list" data-t="list">Список</button><button class="chip" id="v-map" data-t="map">Карта</button></span></div>
 <div class="chips mapleg hide" id="mapleg"></div>
 <div class="mapbox big hide" id="mainmap"></div>
 <div class="grid" id="grid"></div>
+<div class="firstad" id="firstad"></div>
 <div class="more"><button class="btn soft hide" id="more" data-t="more">Показать ещё</button></div>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="Menu"><button type="button" data-tb="home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg><span data-t="tb_home">Главная</span></button><button type="button" data-tb="fav"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.6-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.4 12 20 12 20z"/></svg><span data-t="fav">Избранное</span></button><button type="button" data-tb="post" class="tbpost"><b>+</b><span data-t="tb_sell">Продать</span></button><button type="button" data-tb="chat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span data-t="tb_chat">Чаты</span></button><button type="button" data-tb="me"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span data-t="tb_me">Аккаунт</span></button></nav>
