@@ -11,6 +11,8 @@ window.JCFG = {
   PAY_TO: "",
   /* true once GoPay keys are saved in Supabase secrets: shows the bank list and credits the balance automatically. */
   ONLINE_PAY: false,
+  /* true = everything is free: no balance, TOP or paid VIN check anywhere. Set false when payments launch. */
+  FREE_MODE: true,
   VIN_PRICE: 100,
   PAY_NOTE: "После заявки администратор свяжется с вами и пришлёт реквизиты для оплаты (MBank, O!Dengi, Элсом)."
 };

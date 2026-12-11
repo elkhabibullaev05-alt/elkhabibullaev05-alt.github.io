@@ -1035,11 +1035,11 @@ function vinBox(el, vin, year){
   el.innerHTML = `<h4>${t("vin")}: <span style="font-family:ui-monospace,monospace">${esc(d.vin)}</span></h4>
   <p class="meta">${t("vinfree")}</p><div class="vgrid"><div>${t("cat")==="Категория"?"Производитель":"Өндүрүүчү"}<b>${esc(d.maker||"—")}</b></div><div>${lang==="kg"?"Өлкө":"Страна сборки"}<b>${esc(d.country)}</b></div><div>${t("yearmatch")}<b>${esc(d.year||"—")}${d.yearAlt?" / "+d.yearAlt:""}</b></div><div>VIN<b>${d.checksumMatters?(d.checksumOk?`<span class="okl">✓</span>`:`<span class="warn">!</span>`):"✓"}</b></div></div>
   ${d.checksumMatters && !d.checksumOk ? `<p class="warn">${t("vinbad")}</p>` : ""}${ym ? `<p class="warn">${t("yearmatch")} ${d.year} ${t("yearwarn")} (${esc(year)})</p>` : ""}
-  <div class="vinrow"><button class="btn post" id="vf-go">${t("vinfull")} — ${B.vinPrice||100} ${t("vinprice")}</button></div><div id="vf-out"></div>`;
-  el.querySelector("#vf-go").onclick = () => runVin(el.querySelector("#vf-out"), d);
+  ${B.free ? "" : `<div class="vinrow"><button class="btn post" id="vf-go">${t("vinfull")} — ${B.vinPrice||100} ${t("vinprice")}</button></div>`}<div id="vf-out"></div>`;
+  if (B.free) runVin(el.querySelector("#vf-out"), d); else el.querySelector("#vf-go").onclick = () => runVin(el.querySelector("#vf-out"), d);
 }
 async function runVin(out, d){
-  if (!B.vinCheck) { out.innerHTML = `<p class="meta">${t("vinproto")}</p>${linksHtml(VIN.links(d))}`; return; }
+  if (!B.vinCheck) { out.innerHTML = `${B.free ? "" : `<p class="meta">${t("vinproto")}</p>`}${linksHtml(VIN.links(d))}`; return; }
   if (needLogin()) return;
   out.innerHTML = `<p class="meta">${t("load")}</p>`;
   try {
@@ -1096,7 +1096,7 @@ async function myAds(el){
   el.innerHTML = `<p class="meta">${t("load")}</p>`;
   const items = await B.mine().catch(()=>[]);
   items.forEach(a=>cache.set(a.id,a));
-  el.innerHTML = items.length ? `<div class="list">${items.map(a=>`<div class="li"><span style="width:64px;height:48px;overflow:hidden;border-radius:8px;flex:none">${pic(a)}</span><span class="grow"><b>${esc(a.title)}</b><br><span class="meta">${a.status==="hidden"?t("hidden")+" · ":""}${a.top?"TOP · ":""}${fmt(a.views||0)} ${t("views")}</span></span><span class="row"><button class="btn post" data-top="${esc(a.id)}">${t("raise")}</button><button class="btn soft" data-hide="${esc(a.id)}" data-st="${a.status==="hidden"?"active":"hidden"}">${a.status==="hidden"?t("show"):t("hide")}</button><button class="btn soft" data-del="${esc(a.id)}">${t("del")}</button></span></div>`).join("")}</div>` : `<p class="meta">${t("none")}</p>`;
+  el.innerHTML = items.length ? `<div class="list">${items.map(a=>`<div class="li"><span style="width:64px;height:48px;overflow:hidden;border-radius:8px;flex:none">${pic(a)}</span><span class="grow"><b>${esc(a.title)}</b><br><span class="meta">${a.status==="hidden"?t("hidden")+" · ":""}${a.top?"TOP · ":""}${fmt(a.views||0)} ${t("views")}</span></span><span class="row">${B.requestTop ? `<button class="btn post" data-top="${esc(a.id)}">${t("raise")}</button>` : ""}<button class="btn soft" data-hide="${esc(a.id)}" data-st="${a.status==="hidden"?"active":"hidden"}">${a.status==="hidden"?t("show"):t("hide")}</button><button class="btn soft" data-del="${esc(a.id)}">${t("del")}</button></span></div>`).join("")}</div>` : `<p class="meta">${t("none")}</p>`;
   el.querySelectorAll("[data-del]").forEach(x=>x.onclick=async()=>{x.disabled=true;await B.remove(x.dataset.del).catch(e=>toast(e.message));myAds(el);load(true)});
   el.querySelectorAll("[data-hide]").forEach(x=>x.onclick=async()=>{x.disabled=true;await B.setStatus(x.dataset.hide,x.dataset.st).catch(e=>toast(e.message));myAds(el);load(true)});
   el.querySelectorAll("[data-top]").forEach(x=>x.onclick=()=>openTop(x.dataset.top));

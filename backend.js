@@ -287,4 +287,5 @@ window.B = {
   async setVerified(uid, v){ const { error } = await sb.rpc("admin_set_verified", { uid, v }); fail(error); },
   async adminBlock(lid){ const { error } = await sb.rpc("admin_set_status", { lid, s: "blocked" }); fail(error); }
 };
+if (C.FREE_MODE) { ["wallet", "requestTop", "buyTop", "requestTopup", "payCreate", "vinCheck"].forEach(k => delete window.B[k]); window.B.free = true; }
 }
