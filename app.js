@@ -143,7 +143,8 @@ function priceHtml(a){
   return `${p}${rentish(a)?t("month"):""}<small>${o}</small>`;
 }
 const when = ts => {const d=(Date.now()-ts)/864e5;return d<1?t("today"):d<2?t("yest"):new Date(ts).toLocaleDateString(lang==="kg"?"ky-KG":"ru-RU",{day:"numeric",month:"short"})};
-const line = a => a.cat==="auto" ? [a.attrs?.kind, a.attrs?.year, a.attrs?.hours?fmt(a.attrs.hours)+" м/ч":"", a.attrs?.payload?a.attrs.payload+" т":"", a.attrs?.km!==undefined&&a.attrs?.km!==""?fmt(a.attrs.km)+" км":"", a.attrs?.engine?a.attrs.engine+" л":"", a.attrs?.gear, a.attrs?.wheel?(lang==="kg"?"Руль ":"Руль ")+String(a.attrs.wheel).toLowerCase():"", a.attrs?.body].filter(Boolean).join(" · ") : a.cat==="parts" ? [a.attrs?.part, [a.attrs?.brand,a.attrs?.model].filter(Boolean).join(" "), a.attrs?.cond, a.attrs?.orig].filter(Boolean).join(" · ") : (FIELDS[a.cat]||[]).map(f=>{const v=a.attrs?.[f[0]];return v===undefined||v===""?"":f[0]==="km"?fmt(v)+" км":f[0]==="area"?v+" м²":f[0]==="rooms"&&/^\d/.test(v)?v+" комн.":f[0]==="land"?v+" сот.":f[0]==="salary"?fmt(v)+" сом":v}).filter(Boolean).slice(0,4).join(" · ");
+const line0 = a => a.cat==="auto" ? [a.attrs?.kind, a.attrs?.year, a.attrs?.hours?fmt(a.attrs.hours)+" м/ч":"", a.attrs?.payload?a.attrs.payload+" т":"", a.attrs?.km!==undefined&&a.attrs?.km!==""?fmt(a.attrs.km)+" км":"", a.attrs?.engine?a.attrs.engine+" л":"", a.attrs?.gear, a.attrs?.wheel?(lang==="kg"?"Руль ":"Руль ")+String(a.attrs.wheel).toLowerCase():"", a.attrs?.body].filter(Boolean).join(" · ") : a.cat==="parts" ? [a.attrs?.part, [a.attrs?.brand,a.attrs?.model].filter(Boolean).join(" "), a.attrs?.cond, a.attrs?.orig].filter(Boolean).join(" · ") : (FIELDS[a.cat]||[]).map(f=>{const v=a.attrs?.[f[0]];return v===undefined||v===""?"":f[0]==="km"?fmt(v)+" км":f[0]==="area"?v+" м²":f[0]==="rooms"&&/^\d/.test(v)?v+" комн.":f[0]==="land"?v+" сот.":f[0]==="salary"?fmt(v)+" сом":v}).filter(Boolean).slice(0,4).join(" · ");
+const line = a => { const s = line0(a); return lang==="uz" ? String(s).split(" · ").map(x => ot(x)).join(" · ") : s; };
 
 /* ---------- main render ---------- */
 function fillStatic(){
@@ -552,7 +553,7 @@ async function openAd(id){
   <div class="row"><button class="btn soft" id="ad-ig">📲 ${LL("Поделиться в Instagram","Instagramда бөлүшүү")}</button><button class="btn soft" id="ad-link">🔗 ${t("copylink")}</button></div>
   ${a.attrs?.vin ? `<div class="vinbox" id="ad-vin"></div>` : ""}
   ${llOf(a) ? `<div><b>${t("where")}</b>${a.attrs?.address?` <span class="meta">${esc(a.attrs.address)}</span>`:""}<div class="mapbox small" id="ad-map"></div></div>` : ""}
-  <div class="seller"><div><div class="meta">${t("seller")}</div><b>${esc(s.name||"—")}</b> ${s.verified?`<span class="ok">✓ ${t("verified")}</span>`:""}<div class="rate" id="ad-rate"></div><div class="row" style="margin-top:6px">${followBtn(a.user_id, mine)}</div>${s.since?`<div class="meta">${t("since")} ${new Date(s.since).toLocaleDateString(lang==="kg"?"ky-KG":"ru-RU",{month:"long",year:"numeric"})}</div>`:""}</div><button class="btn soft" id="ad-seller">${t("allads")}</button></div>
+  <div class="seller"><div><div class="meta">${t("seller")}</div><b>${esc(s.name||"—")}</b> ${s.verified?`<span class="ok">✓ ${t("verified")}</span>`:""}<div class="rate" id="ad-rate"></div><div class="row" style="margin-top:6px">${followBtn(a.user_id, mine)}</div>${s.since?`<div class="meta">${t("since")} ${new Date(s.since).toLocaleDateString(lang==="kg"?"ky-KG":lang==="uz"?"uz-Latn-UZ":"ru-RU",{month:"2-digit",year:"numeric"})}</div>`:""}</div><button class="btn soft" id="ad-seller">${t("allads")}</button></div>
   <div class="dlv"><b>${t("dlv")}</b>${(()=>{const d=s.delivery||{},m=d.methods||[];return m.length?`<div class="chips" style="margin-top:6px">${m.map(x=>`<span class="chip static">${esc(dname(x))}</span>`).join("")}</div>${d.cityFee?`<p class="meta">${t("dfee")}: ${esc(fmt(d.cityFee))} ${t("som")}</p>`:""}${d.note?`<p class="meta">${esc(d.note)}</p>`:""}`:`<p class="meta">${t("dnone")}</p>`})()}${mine?"":`<button class="btn post" id="ad-buy" style="margin-top:8px">${t("buy")}</button>`}</div>
   <div class="row">${mine?`<span class="meta">${t("own")}</span>`:""}${me?.isAdmin?`<button class="btn soft" id="ad-ver">${t("verify")}</button><button class="btn soft" id="ad-block">${t("block")}</button>`:""}</div>`);
   b.querySelector("#ad-copy").onclick = async e => { try { await navigator.clipboard.writeText(a.tel); e.target.textContent = t("copied"); } catch(_){} };
@@ -624,7 +625,7 @@ const telDigits = s => { let d = String(s||"").replace(/\D/g, ""); if (d.length 
 function contactHtml(a, mine){
   const d = telDigits(a.tel), msg = encodeURIComponent(LL("Здравствуйте! Пишу по объявлению на Jarnama.kg: ","Саламатсызбы! Jarnama.kg'деги жарнама боюнча жазып жатам: ") + a.title + "\n" + adLink(a));
   return `<div class="contact">
-  <div class="ctel"><span class="meta">${t("tel")}</span><b class="num">${esc(a.tel || "—")}</b><button class="btn soft sm" id="ad-copy">${t("copy")}</button></div>
+  <div class="ctel"><span class="meta">${t("tel")}</span><b class="num">${esc(d && d.startsWith("996") && d.length === 12 ? "+996 " + d.slice(3,6) + " " + d.slice(6,9) + " " + d.slice(9) : (a.tel || "—"))}</b><button class="btn soft sm" id="ad-copy">${t("copy")}</button></div>
   <div class="cbtns">${d ? `<a class="btn wa" href="https://wa.me/${d}?text=${msg}" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>WhatsApp</a>
   <a class="btn call" href="tel:+${d}">📞 ${LL("Позвонить","Чалуу")}</a>` : ""}${mine ? "" : `<button class="btn red" id="ad-write">💬 ${LL("Чат на Jarnama","Jarnamaдагы чат")}</button>`}</div></div>`;
 }
@@ -1169,9 +1170,10 @@ $("#b-near").onclick = () => {
   }, () => { b.disabled = false; toast(t("nogeo")); }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
 };
 $("#home").onclick = e => { e.preventDefault(); cat="all"; sub=""; $("#q").value=""; fillStatic(); reload(); };
-$("#l-ru").onclick = () => { lang="ru"; ls.set("jl",lang); fillStatic(); };
-$("#l-kg").onclick = () => { lang="kg"; ls.set("jl",lang); fillStatic(); };
-$("#l-uz").onclick = () => { lang="uz"; ls.set("jl",lang); fillStatic(); };
+function relang(){ try { $("#count").textContent = `${t("found")}: ${lastTotal}`; renderGrid(); } catch(e) {} }
+$("#l-ru").onclick = () => { lang="ru"; ls.set("jl",lang); fillStatic(); relang(); };
+$("#l-kg").onclick = () => { lang="kg"; ls.set("jl",lang); fillStatic(); relang(); };
+$("#l-uz").onclick = () => { lang="uz"; ls.set("jl",lang); fillStatic(); relang(); };
 $("#b-post").onclick = openPost; $("#b-me").onclick = () => me ? openMe() : openAuth(); $("#b-chat").onclick = openChats;
 
 /* ---------- body paint scheme (seller marks painted / replaced / dented parts) ---------- */
@@ -1244,7 +1246,7 @@ function paintSummary(map){
 function paintView(map){
   if (!map || typeof map !== "object") return "";
   const S = SCH[map._s] || SCH.sedan;
-  return '<div class="paintview"><b>'+LL("Окрас кузова","Кузовдун боёгу")+' · '+S.ic+' '+esc(LL(S.n[0], S.n[1]))+'</b><div class="pgrid">'+scheme3d(schemeSvg(map._s, map, "view"))+'<div class="psum">'+paintSummary(map)+'<p class="meta">'+LL("Отметил продавец. Перед покупкой проверьте толщиномером.","Сатуучу белгилеген. Сатып алардан мурун толщиномер менен текшериңиз.")+'</p></div></div></div>';
+  return '<div class="paintview"><b>'+LL("Окрас кузова","Кузовдун боёгу")+(SCH[map._s] ? ' · '+S.ic+' '+esc(LL(S.n[0], S.n[1])) : '')+'</b><div class="pgrid">'+scheme3d(schemeSvg(map._s, map, "view"))+'<div class="psum">'+paintSummary(map)+'<p class="meta">'+LL("Отметил продавец. Перед покупкой проверьте толщиномером.","Сатуучу белгилеген. Сатып алардан мурун толщиномер менен текшериңиз.")+'</p></div></div></div>';
 }
 function wirePaint(box, guess){
   if (!box) return;
