@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Удаление аккаунта — Jarnama.kg</title>
+<link rel="icon" href="/icon-192.png">
+<style>
+body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f3f1;color:#1b1414}
+header{background:#d8102a;color:#fff;padding:18px 20px}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:20px}
+main{max-width:640px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:26px;line-height:1.25}
+form{background:#fff;border:1px solid #e7dfdc;border-radius:14px;padding:20px;margin-top:20px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid #d9cfcc;border-radius:10px}
+button{margin-top:16px;background:#d8102a;color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6}
+#msg{margin-top:14px;font-weight:600}
+a{color:#b00b21}
+</style>
+</head>
+<body>
+<header><a href="/">Jarnama.kg</a></header>
+<main>
+<h1>Удаление аккаунта Jarnama</h1>
+<p>Здесь можно запросить полное удаление аккаунта в приложении «Jarnama» и на сайте Jarnama.kg.</p>
+<p><b>Что будет удалено:</b> профиль (имя, телефон, город), адрес электронной почты, все ваши объявления с фотографиями, сообщения и заявки. Данные удаляются в течение 30 дней после заявки. Отменить удаление нельзя.</p>
+<p>Удалить отдельные объявления без удаления аккаунта можно в разделе «Мои объявления».</p>
+
+<form id="f">
+  <label for="email">Электронная почта, с которой вы входите</label>
+  <input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+  <label for="note">Комментарий (необязательно)</label>
+  <textarea id="note" rows="3" maxlength="1000"></textarea>
+  <button id="b" type="submit">Отправить заявку на удаление</button>
+  <div id="msg" role="status"></div>
+</form>
+<p style="margin-top:24px"><a href="/privacy.html">Политика конфиденциальности</a></p>
+</main>
+<script src="/config.js"></script>
+<script>
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const b = document.getElementById("b"), m = document.getElementById("msg");
+  b.disabled = true; m.textContent = "Отправляем…"; m.style.color = "";
+  try {
+    const r = await fetch(JCFG.SUPABASE_URL + "/rest/v1/account_deletion_requests", {
+      method: "POST",
+      headers: { "apikey": JCFG.SUPABASE_KEY, "Authorization": "Bearer " + JCFG.SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
+      body: JSON.stringify({ email: document.getElementById("email").value.trim(), note: document.getElementById("note").value.trim() || null })
+    });
+    if (!r.ok) throw new Error(r.status);
+    m.style.color = "#0b7a43"; m.textContent = "Заявка принята. Аккаунт и данные будут удалены в течение 30 дней.";
+    e.target.reset();
+  } catch (err) {
+    m.style.color = "#b00b21"; m.textContent = "Не удалось отправить. Проверьте интернет и попробуйте ещё раз.";
+  } finally { b.disabled = false; }
+});
+</script>
+</body>
+</html>
