@@ -108,6 +108,22 @@ window.B = {
   },
   async googleIdToken(token, nonce){ const { error } = await sb.auth.signInWithIdToken({ provider: "google", token, nonce }); fail(error); },
   async signOut(){ await sb.auth.signOut(); },
+  async deleteAccount(){
+    const { data, error } = await sb.functions.invoke("delete-account", { body: { confirm: "DELETE" } });
+    if (error || !data?.ok) throw new Error((data && (data.detail || data.error)) || error?.message || "Error");
+    await sb.auth.signOut().catch(() => {});
+  },
+  async apple(){ const { error } = await sb.auth.signInWithOAuth({ provider: "apple", options: { redirectTo: location.origin } }); fail(error); },
+  async report(r){ if (!me) throw new Error("login"); const { error } = await sb.from("reports").insert(r); if (error && error.code === "23505") return; fail(error); },
+  async blocks(){ if (!me) return []; const { data, error } = await sb.from("blocks").select("blocked_id"); fail(error); return (data || []).map(x => x.blocked_id); },
+  async block(uid, on){
+    if (!me) throw new Error("login");
+    if (on) { const { error } = await sb.from("blocks").insert({ blocked_id: uid }); if (error && error.code !== "23505") fail(error); }
+    else { const { error } = await sb.from("blocks").delete().eq("blocked_id", uid); fail(error); }
+  },
+  async blockedNames(ids){ if (!ids.length) return []; const { data, error } = await sb.from("profiles").select("id,name").in("id", ids); fail(error); return data || []; },
+  async adminReports(){ const { data, error } = await sb.from("reports").select("id,reason,note,created_at,listing_id,target_id,listing:listings(title)").eq("status", "new").order("created_at", { ascending: false }).limit(100); fail(error); return data || []; },
+  async adminReportDone(id){ const { error } = await sb.from("reports").update({ status: "done" }).eq("id", id); fail(error); },
   async saveProfile(p){
     if (!me) return;
     const u = {};
@@ -215,10 +231,10 @@ window.B = {
   },
   async convs(){
     const { data, error } = await sb.from("conversations")
-      .select("id,last_at,buyer_id,listing:listings(title),buyer:profiles!conversations_buyer_id_fkey(name),seller:profiles!conversations_seller_id_fkey(name)")
+      .select("id,last_at,buyer_id,seller_id,listing:listings(title),buyer:profiles!conversations_buyer_id_fkey(name),seller:profiles!conversations_seller_id_fkey(name)")
       .order("last_at", { ascending: false }).limit(100);
     fail(error);
-    return data.map(c => ({ id: c.id, title: c.listing?.title || "—", other: c.buyer_id === me.id ? c.seller?.name : c.buyer?.name, last_at: Date.parse(c.last_at) }));
+    return data.map(c => ({ id: c.id, title: c.listing?.title || "—", other: c.buyer_id === me.id ? c.seller?.name : c.buyer?.name, other_id: c.buyer_id === me.id ? c.seller_id : c.buyer_id, last_at: Date.parse(c.last_at) }));
   },
   watch(cid, draw){
     let list = [], alive = true;

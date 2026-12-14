@@ -289,8 +289,12 @@ function renderMap(){
   if (myLL) pts.push({ll: myLL, kind: "me", label: t("youhere")});
   drawMap(el, pts, {...(myLL ? {center: myLL, zoom: 12} : {}), open: (p, ids) => { if (ids && ids.length > 1) { const list = ids.map(i=>cache.get(i)).filter(Boolean); openDlg(list[0]?.city || "", `<div class="grid">${list.map(cardHtml).join("")}</div>`); } else if (p) openAd(p.id); }});
 }
+let blocked = new Set();
+async function syncBlocks(){ blocked = new Set(me && B.blocks ? await B.blocks().catch(() => []) : []); }
+const notBlocked = a => !blocked.has(a.user_id);
 function renderGrid(){
   feed.forEach(a=>cache.set(a.id,a));
+  feed = feed.filter(notBlocked);
   renderMap();
   const list = myLL ? [...feed].sort((a, b) => (kmTo(llOf(a)) ?? 1e9) - (kmTo(llOf(b)) ?? 1e9)) : feed;
   const wide = cat === "auto"; $("#grid").classList.toggle("feedw", wide); renderAutoHead(); renderRHead(); if (cat === "realty") calcMarket(feed);
@@ -574,6 +578,7 @@ async function openAd(id){
   ${llOf(a) ? `<div><b>${t("where")}</b>${a.attrs?.address?` <span class="meta">${esc(a.attrs.address)}</span>`:""}<div class="mapbox small" id="ad-map"></div></div>` : ""}
   <div class="seller"><div><div class="meta">${t("seller")}</div><b>${esc(s.name||"—")}</b> ${s.verified?`<span class="ok">✓ ${t("verified")}</span>`:""}<div class="rate" id="ad-rate"></div><div class="row" style="margin-top:6px">${followBtn(a.user_id, mine)}</div>${s.since?`<div class="meta">${t("since")} ${new Date(s.since).toLocaleDateString(lang==="kg"?"ky-KG":lang==="uz"?"uz-Latn-UZ":"ru-RU",{month:"2-digit",year:"numeric"})}</div>`:""}</div><button class="btn soft" id="ad-seller">${t("allads")}</button></div>
   <div class="dlv"><b>${t("dlv")}</b>${(()=>{const d=s.delivery||{},m=d.methods||[];return m.length?`<div class="chips" style="margin-top:6px">${m.map(x=>`<span class="chip static">${esc(dname(x))}</span>`).join("")}</div>${d.cityFee?`<p class="meta">${t("dfee")}: ${esc(fmt(d.cityFee))} ${t("som")}</p>`:""}${d.note?`<p class="meta">${esc(d.note)}</p>`:""}`:`<p class="meta">${t("dnone")}</p>`})()}${mine?"":`<button class="btn post" id="ad-buy" style="margin-top:8px">${t("buy")}</button>`}</div>
+  ${mine?"":`<div class="row safety"><button class="btn soft" id="ad-rep">⚠️ ${LL("Пожаловаться","Даттануу")}</button><button class="btn soft" id="ad-blk">🚫 ${LL("Заблокировать продавца","Сатуучуну бөгөттөө")}</button></div><div id="ad-repbox"></div>`}
   <div class="row">${mine?`<span class="meta">${t("own")}</span>`:""}${me?.isAdmin?`<button class="btn soft" id="ad-ver">${t("verify")}</button><button class="btn soft" id="ad-block">${t("block")}</button>`:""}</div>`);
   b.querySelector("#ad-copy").onclick = async e => { try { await navigator.clipboard.writeText(a.tel); e.target.textContent = t("copied"); } catch(_){} };
   b.querySelector("#ad-seller").onclick = () => openShop(a.user_id); loadRating(b.querySelector("#ad-rate"), a.user_id, mine); wireFollow(b, a.user_id);
@@ -583,9 +588,29 @@ async function openAd(id){
   if (a.attrs?.vin) vinBox(b.querySelector("#ad-vin"), a.attrs.vin, a.attrs.year);
   const am = b.querySelector("#ad-map"); if (am) drawMap(am, [{ll: llOf(a), kind: "from", label: a.attrs?.address || a.city}], {center: llOf(a), zoom: a.lat ? 15 : 12});
   const bb = b.querySelector("#ad-buy"); if (bb) bb.onclick = () => { if (needLogin()) return; openOrder(a); };
-  const w = b.querySelector("#ad-write"); if (w) w.onclick = async () => { if (needLogin()) return; try { const cid = await B.openConv(a); openChat(cid, a.title); } catch(e){ toast(e.message||"Error"); } };
+  const w = b.querySelector("#ad-write"); if (w) w.onclick = async () => { if (needLogin()) return; try { const cid = await B.openConv(a); openChat(cid, a.title, a.user_id, s.name); } catch(e){ toast(e.message||"Error"); } };
   const v = b.querySelector("#ad-ver"); if (v) v.onclick = async () => { await B.setVerified(a.user_id, true); toast(t("done")); };
   const k = b.querySelector("#ad-block"); if (k) k.onclick = async () => { await B.adminBlock(a.id); toast(t("done")); dlg.close(); load(true); };
+  const rp = b.querySelector("#ad-rep"); if (rp) rp.onclick = () => { if (needLogin()) return; reportBox(b.querySelector("#ad-repbox"), {listing_id: a.id, target_id: a.user_id}); };
+  const bl = b.querySelector("#ad-blk"); if (bl) bl.onclick = () => blockUser(a.user_id, s.name);
+}
+/* ---------- safety: report & block (App Store 1.2, Google Play UGC policy) ---------- */
+const REASONS = () => [["fraud", LL("Мошенничество","Алдамчылык")], ["prohibited", LL("Запрещённый товар","Тыюу салынган товар")], ["spam", LL("Спам или повтор","Спам же кайталоо")], ["wrong", LL("Неверная цена или описание","Туура эмес баа же сүрөттөмө")], ["offensive", LL("Оскорбления","Кордоо")], ["other", LL("Другое","Башка")]];
+function reportBox(box, target){
+  if (!box) return;
+  let reason = "";
+  box.innerHTML = `<div class="repbox"><b>${LL("Что не так?","Эмне туура эмес?")}</b><div class="chips" style="margin:8px 0">${REASONS().map(([k, v]) => `<button type="button" class="chip" data-rr="${k}">${esc(v)}</button>`).join("")}</div><textarea id="rp-n" maxlength="500" rows="2" placeholder="${LL("Комментарий (необязательно)","Комментарий (милдеттүү эмес)")}"></textarea><div class="row" style="margin-top:8px"><button type="button" class="btn red" id="rp-go" disabled>${LL("Отправить жалобу","Даттанууну жөнөтүү")}</button></div></div>`;
+  box.querySelectorAll("[data-rr]").forEach(x => x.onclick = () => { reason = x.dataset.rr; box.querySelectorAll("[data-rr]").forEach(y => y.classList.toggle("on", y === x)); box.querySelector("#rp-go").disabled = false; });
+  box.querySelector("#rp-go").onclick = async e => {
+    e.currentTarget.disabled = true;
+    try { await B.report({...target, reason, note: box.querySelector("#rp-n").value.trim() || null}); box.innerHTML = `<p class="ok">✓ ${LL("Жалоба отправлена. Мы проверим объявление в течение 24 часов.","Даттануу жөнөтүлдү. Жарнаманы 24 сааттын ичинде текшеребиз.")}</p>`; }
+    catch (x) { toast(x.message); e.currentTarget.disabled = false; }
+  };
+}
+async function blockUser(uid, name){
+  if (needLogin() || !uid) return;
+  if (!confirm(LL("Заблокировать пользователя","Колдонуучуну бөгөттөө") + (name ? " «" + name + "»" : "") + "?\n" + LL("Его объявления и сообщения больше не будут вам показываться, и он не сможет вам писать.","Анын жарнамалары жана билдирүүлөрү сизге көрүнбөйт, ал сизге жаза албайт."))) return;
+  try { await B.block(uid, true); blocked.add(uid); toast(LL("Пользователь заблокирован","Колдонуучу бөгөттөлдү")); if (dlg.open) dlg.close(); renderGrid(); } catch (x) { toast(x.message); }
 }
 async function openShop(uid){
   const b = openDlg(t("seller"), `<p class="meta">${t("load")}</p>`);
@@ -1134,13 +1159,39 @@ function myProfile(el){
   el.innerHTML = `<form class="form" id="prf"><label><span>${t("name")}</span><input id="pr-n" maxlength="60" value="${esc(me.name||"")}"></label><label><span>${t("tel")}</span><input id="pr-p" type="tel" maxlength="25" value="${esc(me.phone||"")}"></label>${me.verified?`<p class="ok full">✓ ${t("verified")}</p>`:""}<div class="full row"><button class="btn red">${t("save")}</button>${B.canSignOut?`<button type="button" class="btn soft" id="pr-out">${t("logout")}</button>`:""}</div></form>`;
   el.querySelector("#prf").onsubmit = async e => { e.preventDefault(); try { await B.saveProfile({name:el.querySelector("#pr-n").value.trim(), phone:el.querySelector("#pr-p").value.trim()}); me = await B.me(); toast(t("saved")); } catch(x){ toast(x.message); } };
   const o = el.querySelector("#pr-out"); if (o) o.onclick = async () => { await B.signOut(); dlg.close(); };
+  const z = document.createElement("div"); z.className = "dangerzone";
+  z.innerHTML = `${B.blocks ? `<h3>${LL("Заблокированные","Бөгөттөлгөндөр")}</h3><div class="list" id="pr-bl"><p class="meta">${t("load")}</p></div>` : ""}${B.deleteAccount ? `<h3>${LL("Удаление аккаунта","Аккаунтту өчүрүү")}</h3><p class="meta">${LL("Будут удалены навсегда: профиль, все объявления с фото и видео, чаты, отзывы и подписки. Восстановить нельзя.","Түбөлүккө өчүрүлөт: профиль, сүрөт жана видео менен бардык жарнамалар, чаттар, пикирлер жана жазылуулар. Калыбына келтирүүгө болбойт.")}</p><button type="button" class="btn soft danger" id="pr-del">🗑 ${LL("Удалить аккаунт","Аккаунтту өчүрүү")}</button>` : ""}`;
+  el.appendChild(z);
+  const bl = z.querySelector("#pr-bl");
+  if (bl) (async () => {
+    const ids = [...blocked], rows = await B.blockedNames(ids).catch(() => []);
+    bl.innerHTML = ids.length ? ids.map(id => `<div class="li"><span class="grow">${esc((rows.find(r => r.id === id) || {}).name || "—")}</span><button type="button" class="btn soft" data-unb="${esc(id)}">${LL("Разблокировать","Бөгөттөн чыгаруу")}</button></div>`).join("") : `<p class="meta">${LL("Никого нет","Эч ким жок")}</p>`;
+    bl.querySelectorAll("[data-unb]").forEach(x => x.onclick = async () => { x.disabled = true; try { await B.block(x.dataset.unb, false); blocked.delete(x.dataset.unb); x.closest(".li").remove(); load(true); } catch (e) { toast(e.message); x.disabled = false; } });
+  })();
+  const del = z.querySelector("#pr-del");
+  if (del) del.onclick = async () => {
+    if (!confirm(LL("Удалить аккаунт навсегда? Все ваши объявления, фото, чаты и отзывы будут удалены без возможности восстановления.","Аккаунтту түбөлүккө өчүрөсүзбү? Бардык жарнамаларыңыз, сүрөттөрүңүз, чаттарыңыз жана пикирлериңиз кайра калыбына келбейт."))) return;
+    if (!confirm(LL("Это последнее подтверждение. Удалить?","Бул акыркы ырастоо. Өчүрөлүбү?"))) return;
+    del.disabled = true; del.textContent = "…";
+    try { await B.deleteAccount(); me = null; dlg.close(); toast(LL("Аккаунт удалён","Аккаунт өчүрүлдү")); load(true); renderTops(true); }
+    catch (x) { toast(x.message); del.disabled = false; del.textContent = "🗑 " + LL("Удалить аккаунт","Аккаунтту өчүрүү"); }
+  };
 }
 async function adminTab(el){
   el.innerHTML = `<h3>${t("reqs")}</h3><div class="list" id="rq"><p class="meta">${t("load")}</p></div><div id="adm2"></div>`;
   adminMore(el.querySelector("#adm2"));
+  if (B.adminReports) { const rb = document.createElement("div"); el.prepend(rb); adminReports(rb); }
   const rq = await B.adminTopReqs().catch(()=>[]);
   el.querySelector("#rq").innerHTML = rq.length ? rq.map(r=>`<div class="li"><span class="grow"><b>${esc(r.title)}</b><br><span class="meta">${[t(r.plan),esc(r.who||""),esc(r.tel||"")].filter(Boolean).join(" · ")}</span></span><button class="btn post" data-ok="${esc(r.id)}" data-l="${esc(r.listing_id)}" data-d="${r.plan==="top3"?3:7}" data-pl="${esc(r.plan)}">${t("done")}</button></div>`).join("") : `<p class="meta">${t("noreq")}</p>`;
   el.querySelectorAll("[data-ok]").forEach(x=>x.onclick=async()=>{x.disabled=true;await B.setTop(x.dataset.l,+x.dataset.d,x.dataset.ok,x.dataset.pl).catch(e=>toast(e.message));adminTab(el);renderTops(true)});
+}
+async function adminReports(el){
+  el.innerHTML = `<h3>⚠️ ${LL("Жалобы","Даттануулар")}</h3><div class="list"><p class="meta">${t("load")}</p></div>`;
+  const rs = await B.adminReports().catch(() => []), names = Object.fromEntries(REASONS());
+  el.querySelector(".list").innerHTML = rs.length ? rs.map(r => `<div class="li"><span class="grow"><b>${esc(names[r.reason] || r.reason)}</b> · ${esc(r.listing?.title || "—")}<br><span class="meta">${esc(r.note || "")} ${when(Date.parse(r.created_at))}</span></span><span class="row">${r.listing_id ? `<button class="btn soft" data-ro="${esc(r.listing_id)}">👁</button><button class="btn soft" data-rh="${esc(r.listing_id)}" data-ri="${esc(r.id)}">${t("block")}</button>` : ""}<button class="btn post" data-rd="${esc(r.id)}">${t("done")}</button></span></div>`).join("") : `<p class="meta">${LL("Новых жалоб нет","Жаңы даттануу жок")}</p>`;
+  el.querySelectorAll("[data-ro]").forEach(x => x.onclick = () => openAd(x.dataset.ro));
+  el.querySelectorAll("[data-rh]").forEach(x => x.onclick = async () => { x.disabled = true; try { await B.adminBlock(x.dataset.rh); await B.adminReportDone(x.dataset.ri); adminReports(el); load(true); } catch (e) { toast(e.message); } });
+  el.querySelectorAll("[data-rd]").forEach(x => x.onclick = async () => { x.disabled = true; try { await B.adminReportDone(x.dataset.rd); adminReports(el); } catch (e) { toast(e.message); } });
 }
 async function adminMore(el){
   const tu = B.adminTopups ? await B.adminTopups().catch(()=>[]) : [];
@@ -1192,16 +1243,18 @@ async function openChats(){
   if (needLogin()) return;
   $("#chat-dot").classList.add("hide");
   const b = openDlg(t("chats"), `<p class="meta">${t("load")}</p>`);
-  const cs = await B.convs().catch(()=>[]);
-  b.innerHTML = (B.chatNote?`<p class="meta">${t("chatnote")}</p>`:"") + (cs.length ? `<div class="list">${cs.map(c=>`<button class="li" data-cv="${esc(c.id)}" data-tt="${esc(c.title)}"><span class="grow"><b>${esc(c.title)}</b><br><span class="meta">${esc(c.other||"")} · ${when(c.last_at)}</span></span></button>`).join("")}</div>` : `<p class="meta">${t("nochats")}</p>`);
-  b.querySelectorAll("[data-cv]").forEach(x=>x.onclick=()=>openChat(x.dataset.cv, x.dataset.tt));
+  const cs = (await B.convs().catch(()=>[])).filter(c => !blocked.has(c.other_id));
+  b.innerHTML = (B.chatNote?`<p class="meta">${t("chatnote")}</p>`:"") + (cs.length ? `<div class="list">${cs.map(c=>`<button class="li" data-cv="${esc(c.id)}" data-tt="${esc(c.title)}" data-ou="${esc(c.other_id||"")}" data-on="${esc(c.other||"")}"><span class="grow"><b>${esc(c.title)}</b><br><span class="meta">${esc(c.other||"")} · ${when(c.last_at)}</span></span></button>`).join("")}</div>` : `<p class="meta">${t("nochats")}</p>`);
+  b.querySelectorAll("[data-cv]").forEach(x=>x.onclick=()=>openChat(x.dataset.cv, x.dataset.tt, x.dataset.ou, x.dataset.on));
 }
-async function openChat(cid, title){
-  const b = openDlg(title, `<div class="chat"><div class="msgs" id="msgs"><p class="meta">${t("load")}</p></div><form class="send" id="sendf"><input id="mtext" maxlength="2000" autocomplete="off" placeholder="${t("msg")}"><button class="btn red">${t("send")}</button></form></div>`, "");
+async function openChat(cid, title, other, oname){
+  const b = openDlg(title, `${other?`<div class="row safety" style="margin-bottom:8px"><button class="btn soft" id="ch-rep">⚠️ ${LL("Пожаловаться","Даттануу")}</button><button class="btn soft" id="ch-blk">🚫 ${LL("Заблокировать","Бөгөттөө")}</button></div><div id="ch-repbox"></div>`:""}<div class="chat"><div class="msgs" id="msgs"><p class="meta">${t("load")}</p></div><form class="send" id="sendf"><input id="mtext" maxlength="2000" autocomplete="off" placeholder="${t("msg")}"><button class="btn red">${t("send")}</button></form></div>`, "");
   const box = b.querySelector("#msgs");
   const draw = list => { box.innerHTML = list.map(m=>`<div class="m${m.mine?" me":""}">${esc(m.body)}<small>${new Date(m.at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}</small></div>`).join("") || `<p class="meta">…</p>`; box.scrollTop = box.scrollHeight; };
   onClose = B.watch(cid, draw);
-  b.querySelector("#sendf").onsubmit = async e => { e.preventDefault(); const i=b.querySelector("#mtext"), v=i.value.trim(); if(!v) return; i.value=""; try { await B.send(cid, v); } catch(x){ toast(x.message); i.value=v; } };
+  b.querySelector("#sendf").onsubmit = async e => { e.preventDefault(); const i=b.querySelector("#mtext"), v=i.value.trim(); if(!v) return; i.value=""; try { await B.send(cid, v); } catch(x){ toast(/BLOCKED/.test(x.message) ? LL("Нельзя отправить: один из вас заблокировал другого","Жөнөтүү мүмкүн эмес: бириңиз экинчисин бөгөттөгөнсүз") : x.message); i.value=v; } };
+  const crp = b.querySelector("#ch-rep"); if (crp) crp.onclick = () => reportBox(b.querySelector("#ch-repbox"), {target_id: other});
+  const cbl = b.querySelector("#ch-blk"); if (cbl) cbl.onclick = () => blockUser(other, oname);
   b.querySelector("#mtext").focus();
 }
 
@@ -1222,12 +1275,13 @@ async function googleTap(box){
 function openAuth(){
   if (!B.authMethods.length) { toast(t("ro")); return; }
   let kind = B.authMethods.includes("email") ? "email" : "phone";
-  const b = openDlg(t("signin"), `${B.authMethods.includes("google")?`<button class="btn soft" id="au-g" style="width:100%">${t("google")}</button><p class="meta" style="text-align:center">или</p>`:""}<div class="tabs2">${B.authMethods.filter(m=>m!=="google").map(m=>`<button class="chip${m===kind?" on":""}" data-k="${m}">${t(m)}</button>`).join("")}</div><form class="form" id="auf"><label class="full"><span id="au-l">${t(kind)}</span><input id="au-v" required></label><label class="full hide" id="au-cl"><span>${t("code")}</span><input id="au-c" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label><div class="full err" id="au-e"></div><div class="full"><button class="btn red" id="au-go">${t("getcode")}</button></div></form>`);
+  const b = openDlg(t("signin"), `${B.authMethods.includes("apple")?`<button class="btn apple" id="au-a" style="width:100%;margin-bottom:8px"> ${LL("Войти через Apple","Apple аркылуу кирүү")}</button>`:""}${B.authMethods.includes("google")?`<button class="btn soft" id="au-g" style="width:100%">${t("google")}</button><p class="meta" style="text-align:center">или</p>`:""}<div class="tabs2">${B.authMethods.filter(m=>m!=="google"&&m!=="apple").map(m=>`<button class="chip${m===kind?" on":""}" data-k="${m}">${t(m)}</button>`).join("")}</div><form class="form" id="auf"><label class="full"><span id="au-l">${t(kind)}</span><input id="au-v" required></label><label class="full hide" id="au-cl"><span>${t("code")}</span><input id="au-c" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label><div class="full err" id="au-e"></div><div class="full"><button class="btn red" id="au-go">${t("getcode")}</button></div></form>`);
   let step = 1;
   const setKind = k => { kind = k; step = 1; b.querySelector("#au-l").textContent = t(k); const v=b.querySelector("#au-v"); v.type = k==="email"?"email":"tel"; v.placeholder = k==="email"?"name@mail.com":"+996 555 123 456"; b.querySelector("#au-cl").classList.add("hide"); b.querySelector("#au-go").textContent = t("getcode"); b.querySelectorAll("[data-k]").forEach(y=>y.classList.toggle("on",y.dataset.k===k)); };
   setKind(kind);
   b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>setKind(x.dataset.k));
   const g = b.querySelector("#au-g"); if (g) g.onclick = () => B.google().catch(e=>toast(e.message));
+  const ap = b.querySelector("#au-a"); if (ap) ap.onclick = () => B.apple().catch(e=>toast(e.message));
   if (g && GCID && !window.Capacitor?.isNativePlatform?.()) { const box = document.createElement("div"); box.id = "au-gis"; box.style.cssText = "display:flex;justify-content:center;min-height:44px"; g.before(box); googleTap(box).then(() => g.classList.add("hide")).catch(() => box.remove()); }
   b.querySelector("#auf").onsubmit = async e => {
     e.preventDefault(); const go=b.querySelector("#au-go"), er=b.querySelector("#au-e"), v=b.querySelector("#au-v").value.trim().replace(/\s+/g, kind==="phone"?"":" ");
@@ -1509,7 +1563,7 @@ loadRates();
 fillStatic();
 $("#mode").textContent = B.label || "";
 B.init({
-  user: u => { me = u; setTimeout(syncFollows, 0); $("#b-me").textContent = me ? t("me") : t("login"); },
+  user: u => { me = u; setTimeout(syncFollows, 0); syncBlocks().then(() => { if (blocked.size) renderGrid(); }); $("#b-me").textContent = me ? t("me") : t("login"); },
   changed: () => { load(true); renderTops(true); },
   newMessage: () => { if (!dlg.open) $("#chat-dot").classList.remove("hide"); }
 }).then(async () => { await refreshCouriers(); load(true); renderTops(true); fromHash(); }).catch(e => { $("#status").textContent = t("fail"); console.error(e); });
