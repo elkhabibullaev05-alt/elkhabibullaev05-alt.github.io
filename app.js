@@ -1079,7 +1079,7 @@ async function courierTab(el){
   <label><span>${t("tel")}</span><input id="cs-p" maxlength="40" value="${esc(c.phone||"")}"></label><div class="full"><button class="btn red">${t("save")}</button></div></form>`;
   bindOrders(el, jobs, () => courierTab(el));
   el.querySelector("#cs").onsubmit = async e => { e.preventDefault(); const v=id=>el.querySelector(id).value.trim(); const routes = {}; v("#cs-r").split("\n").forEach(l => { const m = l.match(/^\s*([^:]+?)\s*:\s*(\d+)/); if (m) routes[m[1].replace(/\s*-\s*/,"-")] = +m[2]; });
-    try { await B.saveCourier(c.id, {city_price: v("#cs-c")===""?null:+v("#cs-c"), intercity_price: v("#cs-i")===""?null:+v("#cs-i"), cities: v("#cs-ct").split(",").map(x=>x.trim()).filter(Boolean), routes, phone: v("#cs-p")}); await refreshCouriers(); toast(t("saved")); } catch(x){ toast(x.message); } };
+    try { await B.saveCourier(c.id, {city_price: v("#cs-c")===""?null:+v("#cs-c"), intercity_price: v("#cs-i")===""?null:+v("#cs-i"), cities: v("#cs-ct").split(",").map(x=>x.trim()).filter(Boolean), routes, phone: v("#cs-p")}); await refreshCouriers(); toast("✓ " + t("saved")); openMe(); } catch(x){ toast(x.message); } };
 }
 async function refreshCouriers(){ COURIERS = await B.couriers().catch(()=>COURIERS); }
 
@@ -1188,7 +1188,7 @@ async function myShop(el){
 }
 function myProfile(el){
   el.innerHTML = `<form class="form" id="prf"><label><span>${t("name")}</span><input id="pr-n" maxlength="60" value="${esc(me.name||"")}"></label><label><span>${t("tel")}</span><input id="pr-p" type="tel" maxlength="25" value="${esc(me.phone||"")}"></label>${me.verified?`<p class="ok full">✓ ${t("verified")}</p>`:""}<div class="full row"><button class="btn red">${t("save")}</button>${B.canSignOut?`<button type="button" class="btn soft" id="pr-out">${t("logout")}</button>`:""}</div></form>`;
-  el.querySelector("#prf").onsubmit = async e => { e.preventDefault(); try { await B.saveProfile({name:el.querySelector("#pr-n").value.trim(), phone:el.querySelector("#pr-p").value.trim()}); me = await B.me(); toast(t("saved")); } catch(x){ toast(x.message); } };
+  el.querySelector("#prf").onsubmit = async e => { e.preventDefault(); try { await B.saveProfile({name:el.querySelector("#pr-n").value.trim(), phone:el.querySelector("#pr-p").value.trim()}); me = await B.me(); toast("✓ " + t("saved")); openMe(); } catch(x){ toast(x.message); } };
   const o = el.querySelector("#pr-out"); if (o) o.onclick = async () => { await B.signOut(); dlg.close(); };
   const z = document.createElement("div"); z.className = "dangerzone";
   z.innerHTML = `${B.blocks ? `<h3>${LL("Заблокированные","Бөгөттөлгөндөр")}</h3><div class="list" id="pr-bl"><p class="meta">${t("load")}</p></div>` : ""}${B.deleteAccount ? `<h3>${LL("Удаление аккаунта","Аккаунтту өчүрүү")}</h3><p class="meta">${LL("Будут удалены навсегда: профиль, все объявления с фото и видео, чаты, отзывы и подписки. Восстановить нельзя.","Түбөлүккө өчүрүлөт: профиль, сүрөт жана видео менен бардык жарнамалар, чаттар, пикирлер жана жазылуулар. Калыбына келтирүүгө болбойт.")}</p><button type="button" class="btn soft danger" id="pr-del">🗑 ${LL("Удалить аккаунт","Аккаунтту өчүрүү")}</button>` : ""}`;
@@ -1311,7 +1311,7 @@ function openAuth(){
   const setKind = k => { kind = k; step = 1; b.querySelector("#au-l").textContent = t(k); const v=b.querySelector("#au-v"); v.type = k==="email"?"email":"tel"; v.placeholder = k==="email"?"name@mail.com":"+996 555 123 456"; b.querySelector("#au-cl").classList.add("hide"); b.querySelector("#au-go").textContent = t("getcode"); b.querySelectorAll("[data-k]").forEach(y=>y.classList.toggle("on",y.dataset.k===k)); };
   setKind(kind);
   b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>setKind(x.dataset.k));
-  const done = () => { if (dlg.open) dlg.close(); toast("✓"); };
+  const done = () => { if (dlg.open) dlg.close(); toast("✓"); let n = 0; const go = () => { if (me) openMe(); else if (++n < 10) setTimeout(go, 400); }; setTimeout(go, 400); };
   addEventListener("jarnama:signedin", done, { once: true });
   const g = b.querySelector("#au-g"); if (g) g.onclick = () => B.google().catch(e=>toast(e.message));
   const ap = b.querySelector("#au-a"); if (ap) ap.onclick = () => B.apple().then(done).catch(e=>toast(e.message));
@@ -1321,7 +1321,7 @@ function openAuth(){
     go.disabled = true; er.textContent = "";
     try {
       if (step === 1) { await B.sendCode(kind, v); step = 2; b.querySelector("#au-cl").classList.remove("hide"); go.textContent = t("confirm"); toast(t("codesent")); b.querySelector("#au-c").focus(); }
-      else { await B.verifyCode(kind, v, b.querySelector("#au-c").value.trim()); dlg.close(); }
+      else { await B.verifyCode(kind, v, b.querySelector("#au-c").value.trim()); done(); }
     } catch(x) { er.textContent = x?.message || "Error"; }
     go.disabled = false;
   };
