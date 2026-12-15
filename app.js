@@ -1281,8 +1281,10 @@ function openAuth(){
   const setKind = k => { kind = k; step = 1; b.querySelector("#au-l").textContent = t(k); const v=b.querySelector("#au-v"); v.type = k==="email"?"email":"tel"; v.placeholder = k==="email"?"name@mail.com":"+996 555 123 456"; b.querySelector("#au-cl").classList.add("hide"); b.querySelector("#au-go").textContent = t("getcode"); b.querySelectorAll("[data-k]").forEach(y=>y.classList.toggle("on",y.dataset.k===k)); };
   setKind(kind);
   b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>setKind(x.dataset.k));
+  const done = () => { if (dlg.open) dlg.close(); toast("✓"); };
+  addEventListener("jarnama:signedin", done, { once: true });
   const g = b.querySelector("#au-g"); if (g) g.onclick = () => B.google().catch(e=>toast(e.message));
-  const ap = b.querySelector("#au-a"); if (ap) ap.onclick = () => B.apple().catch(e=>toast(e.message));
+  const ap = b.querySelector("#au-a"); if (ap) ap.onclick = () => B.apple().then(done).catch(e=>toast(e.message));
   if (g && GCID && !window.Capacitor?.isNativePlatform?.()) { const box = document.createElement("div"); box.id = "au-gis"; box.style.cssText = "display:flex;justify-content:center;min-height:44px"; g.before(box); googleTap(box).then(() => g.classList.add("hide")).catch(() => box.remove()); }
   b.querySelector("#auf").onsubmit = async e => {
     e.preventDefault(); const go=b.querySelector("#au-go"), er=b.querySelector("#au-e"), v=b.querySelector("#au-v").value.trim().replace(/\s+/g, kind==="phone"?"":" ");

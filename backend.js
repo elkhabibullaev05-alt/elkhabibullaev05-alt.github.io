@@ -17,7 +17,7 @@ if (NATIVE) {
     try { plug("Browser")?.close?.(); } catch(e) {}
     const u = new URL(url.replace(APP_CB, "https://x/auth"));
     const code = u.searchParams.get("code");
-    if (code) { const { error } = await sb.auth.exchangeCodeForSession(code); if (error) alert(error.message); }
+    if (code) { const { error } = await sb.auth.exchangeCodeForSession(code); if (error) alert(error.message); else dispatchEvent(new Event("jarnama:signedin")); }
   });
 }
 async function oauth(provider){
