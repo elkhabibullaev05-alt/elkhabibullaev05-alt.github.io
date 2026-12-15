@@ -232,6 +232,29 @@ function openRCheck(){
   b.querySelector("#rc-n").oninput = draw; draw();
 }
 
+/* One free-text "brand model" field with hints: H → Honda, Hyundai…; "Hyundai " → Porter, Sonata… */
+function carAC(inp){
+  const lab = inp.closest("label"); if (!lab || lab.querySelector(".acl")) return;
+  lab.classList.add("ac"); lab.insertAdjacentHTML("beforeend", `<div class="acl" hidden></div>`);
+  inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("autocapitalize", "words");
+  const l = lab.querySelector(".acl"), kinds = ["car", "truck", "bus"];
+  const brands = () => [...new Set(kinds.flatMap(k => CARS.brands(k)))].filter(b => b !== "Другая");
+  const models = b => [...new Set(kinds.flatMap(k => CARS.models(k, CARS.canon(k, b) || b) || []))];
+  const show = () => {
+    const t = inp.value.replace(/\s+/g, " ").replace(/^ /, ""), low = t.toLowerCase();
+    const b = brands().filter(x => low.startsWith(x.toLowerCase() + " ")).sort((p, q) => q.length - p.length)[0];
+    let items;
+    if (b) items = CARS.find(models(b), t.slice(b.length).trim(), 12).map(m => b + " " + m);
+    else items = [...new Set([...CARS.find(brands(), t, 8), ...(CARS.norm(t).length >= 2 ? kinds.flatMap(k => CARS.findModel(k, t, 8)).map(([bb, mm]) => bb + " " + mm) : [])])].slice(0, 12);
+    if (!t.trim() || !items.length) { l.hidden = true; return; }
+    l.innerHTML = items.map(x => `<button type="button" data-v="${esc(x)}">${esc(x)}</button>`).join(""); l.hidden = false;
+  };
+  l.onpointerdown = e => { const bt = e.target.closest("button"); if (!bt) return; e.preventDefault(); const v = bt.dataset.v, isBrand = brands().includes(v);
+    inp.value = v + (isBrand ? " " : ""); inp.focus(); if (isBrand) show(); else l.hidden = true; };
+  inp.addEventListener("input", show); inp.addEventListener("focus", show);
+  inp.addEventListener("blur", () => setTimeout(() => { l.hidden = true; }, 150));
+}
+
 /* ---------- account dashboard and garage ---------- */
 let garage = ls.get("jgarage", []);
 function openGarage(){
@@ -243,6 +266,7 @@ function openGarage(){
     b.querySelectorAll("[data-gd]").forEach(x => x.onclick = () => { garage.splice(+x.dataset.gd, 1); ls.set("jgarage", garage); draw(); });
     b.querySelectorAll("[data-gs]").forEach(x => x.onclick = () => { dlg.close(); $("#b-post").click(); });
     b.querySelectorAll("[data-copy]").forEach(x => x.onclick = async () => { try { await navigator.clipboard.writeText(x.dataset.copy); toast(t("copied") + ": " + x.dataset.copy); } catch(_){} }); };
+  carAC(b.querySelector("#gr-n"));
   b.querySelector("#gr-f").onsubmit = e => { e.preventDefault(); const v = id => b.querySelector(id).value.trim(); garage.push({n: v("#gr-n"), p: plateN(v("#gr-p")), v: v("#gr-v").toUpperCase()}); ls.set("jgarage", garage); e.target.reset(); draw(); };
   draw();
 }
