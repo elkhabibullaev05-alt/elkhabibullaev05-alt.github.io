@@ -224,7 +224,7 @@ window.B = {
   async view(id){ const k = "jv:" + id; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch(e){} await sb.rpc("add_view", { lid: id }); },
   async byUser(uid){ const { data, error } = await sb.from("listings").select(SEL).eq("user_id", uid).eq("status", "active").order("created_at", { ascending: false }).limit(60); fail(error); return data.map(norm); },
   async mine(){ if (!me) return []; const { data, error } = await sb.from("listings").select(SEL).eq("user_id", me.id).order("created_at", { ascending: false }); fail(error); return data.map(norm); },
-  photoUrl(p){ return `${C.SUPABASE_URL}/storage/v1/object/public/photos/${p.split("/").map(encodeURIComponent).join("/")}`; },
+  photoUrl(p){ if (/^https:\/\//.test(p)) return p; /* imported price lists keep the seller's own photo links */ return `${C.SUPABASE_URL}/storage/v1/object/public/photos/${p.split("/").map(encodeURIComponent).join("/")}`; },
   videoUrl(p){ return `${C.SUPABASE_URL}/storage/v1/object/public/videos/${p.split("/").map(encodeURIComponent).join("/")}`; },
   async create(d, files, video, extra = {}){
     if (!me) throw new Error("Войдите в аккаунт");
@@ -248,6 +248,11 @@ window.B = {
     const { error } = await sb.from("listings").insert({ ...d, photos });  /* d may carry lat/lon */
     fail(error);
   },
+  /* business import: a price list link that is re-read every day */
+  async feeds(){ if (!me) return []; const { data, error } = await sb.from("feeds").select("*").order("created_at"); fail(error); return data; },
+  async addFeed(f){ if (!me) throw new Error("Войдите в аккаунт"); const { data, error } = await sb.from("feeds").insert(f).select().single(); fail(error); return data; },
+  async removeFeed(id){ const { error } = await sb.from("feeds").delete().eq("id", id); fail(error); },
+  async runFeed(id){ const { data, error } = await sb.functions.invoke("feed-sync", { body: { feed_id: id } }); fail(error); if (data && data.ok === false) throw new Error(data.error); return data; },
   async createMany(rows){
     if (!me) throw new Error("Войдите в аккаунт");
     const { error } = await sb.from("listings").insert(rows.slice(0, 100).map(r => ({ ...r, photos: [] })));

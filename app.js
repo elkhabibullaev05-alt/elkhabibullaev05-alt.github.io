@@ -1169,6 +1169,38 @@ function parseLine(line, def){
   const full = def.model && !PARTS.norm(title).includes(PARTS.norm(def.model)) ? `${title} ${def.model}` : title;
   return {cat:"parts", title:full.slice(0,100), price, cur, city:def.city, descr:"", attrs, tel:def.tel};
 }
+/* Business import: the seller gives a link to their own price list (Google Sheets / CSV / JSON).
+   The server reads it now and every night: new rows appear, changed rows update, removed rows are hidden. */
+async function renderFeeds(box){
+  const list = await B.feeds().catch(() => []);
+  const when = d => d ? new Date(d).toLocaleString(lang === "kg" ? "ky" : "ru", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "—";
+  box.innerHTML = `<p class="meta">${LL("Для автосалонов, агентств, магазинов запчастей и работодателей. Ведите свой список в Google Таблице (или дайте ссылку на CSV/JSON) — Jarnama сама добавит объявления и будет обновлять их каждую ночь: новые появятся, проданные (удалённые из таблицы) скроются.","Автосалондор, агенттиктер, тетик дүкөндөрү жана иш берүүчүлөр үчүн. Тизмеңизди Google Таблицада жүргүзүңүз (же CSV/JSON шилтемесин бериңиз) — Jarnama жарнамаларды өзү кошуп, ар түнү жаңылап турат.")}</p>
+  <details class="meta" style="margin:6px 0 12px"><summary><b>${LL("Как подготовить таблицу","Таблицаны кантип даярдоо керек")}</b></summary>
+  <ol style="padding-left:18px;margin:8px 0">
+  <li>${LL("Первая строка — названия колонок. Обязательно: <b>Название</b>. Можно: <b>Цена</b>, <b>Валюта</b>, <b>Город</b>, <b>Телефон</b>, <b>Описание</b>, <b>Фото</b> (ссылки https через пробел), <b>Артикул</b> (или VIN), <b>Марка</b>, <b>Модель</b>, <b>Год</b>, <b>Пробег</b>.","Биринчи сап — колонкалардын аттары. Милдеттүү: <b>Название</b>. Болот: <b>Цена</b>, <b>Валюта</b>, <b>Город</b>, <b>Телефон</b>, <b>Описание</b>, <b>Фото</b>, <b>Артикул</b> (же VIN), <b>Марка</b>, <b>Модель</b>, <b>Год</b>, <b>Пробег</b>.")}</li>
+  <li>${LL("В Google Таблице: «Настройки доступа» → «Все, у кого есть ссылка» → скопируйте ссылку.","Google Таблицада: «Доступ» → «Шилтемеси бар бардыгы» → шилтемени көчүрүңүз.")}</li>
+  <li>${LL("До 500 строк в одной таблице, до 5 таблиц на аккаунт.","Бир таблицада 500 сапка чейин, аккаунтка 5 таблицага чейин.")}</li></ol>
+  <a href="namuna-import.csv" download>⬇ ${LL("Скачать образец таблицы","Таблицанын үлгүсүн жүктөө")}</a></details>
+  ${list.map(f => `<div class="gcar"><div><b>${esc(f.name || t(f.cat))}</b> · ${esc(t(f.cat))} · ${esc(f.city)}<div class="meta" style="word-break:break-all">${esc(f.url)}</div>
+    <div class="meta">${f.last_status === "ok" ? `✅ ${f.last_count} ${LL("объявлений","жарнама")}` : f.last_status ? `⚠️ ${esc(f.last_status)}` : "⏳"} · ${LL("обновлено","жаңыланды")}: ${when(f.last_run)}</div></div>
+    <div class="row"><button class="btn soft" data-fr="${f.id}">🔄 ${LL("Обновить сейчас","Азыр жаңылоо")}</button><button class="btn soft" data-fd="${f.id}">✕</button></div></div>`).join("")}
+  ${list.length < 5 ? `<form class="form" id="fd-f"><label class="full"><span>${LL("Ссылка на таблицу","Таблицанын шилтемеси")}</span><input id="fd-u" type="url" required maxlength="600" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+  <label><span>${LL("Название (для вас)","Аталышы (өзүңүз үчүн)")}</span><input id="fd-n" maxlength="60" placeholder="${LL("Склад авто","Унаа кампасы")}"></label>
+  <label><span>${t("cat")}</span><select id="fd-c">${CATS.filter(c => c !== "all").map(c => `<option value="${c}">${esc(t(c))}</option>`).join("")}</select></label>
+  <label><span>${t("city")}</span><select id="fd-ci">${CITIES.map(x => `<option>${x}</option>`).join("")}</select></label>
+  <label><span>${t("cur")}</span><select id="fd-cu"><option>USD</option><option value="KGS">KGS (сом)</option></select></label>
+  <label><span>${t("tel")}</span><input id="fd-t" type="tel" maxlength="25" value="${esc(me.shop?.phone || me.phone || "")}"></label>
+  <div class="full err" id="fd-e"></div><div class="full"><button class="btn red" id="fd-go">+ ${LL("Подключить и загрузить","Туташтыруу жана жүктөө")}</button></div></form>` : ""}`;
+  const run = async (id, btn) => { if (btn) btn.disabled = true; toast(LL("Загружаем таблицу…","Таблица жүктөлүүдө…"));
+    try { const r = await B.runFeed(id); toast(`✓ ${r.count} ${LL("объявлений","жарнама")}${r.hidden ? ", " + LL("скрыто","жашырылды") + ": " + r.hidden : ""}`); load(true); }
+    catch (x) { toast(x.message); } renderFeeds(box); };
+  box.querySelectorAll("[data-fr]").forEach(x => x.onclick = () => run(x.dataset.fr, x));
+  box.querySelectorAll("[data-fd]").forEach(x => x.onclick = async () => { if (!confirm(LL("Отключить таблицу? Её объявления будут удалены.","Таблицаны өчүрөсүзбү? Анын жарнамалары өчөт."))) return; try { await B.removeFeed(x.dataset.fd); load(true); } catch (e) { toast(e.message); } renderFeeds(box); });
+  const f = box.querySelector("#fd-f");
+  if (f) f.onsubmit = async e => { e.preventDefault(); const v = id => box.querySelector(id).value.trim(); const go = box.querySelector("#fd-go"); go.disabled = true; box.querySelector("#fd-e").textContent = "";
+    try { const nf = await B.addFeed({ url: v("#fd-u"), name: v("#fd-n"), cat: v("#fd-c"), city: v("#fd-ci"), cur: v("#fd-cu"), tel: v("#fd-t") }); await run(nf.id); }
+    catch (x) { box.querySelector("#fd-e").textContent = x.message || "Error"; go.disabled = false; } };
+}
 async function myShop(el){
   const sh = me.shop || {};
   el.innerHTML = `<form class="form" id="shf"><p class="meta full">${t("shopnote")}</p><label class="full"><span>${t("shopname")}</span><input id="sh-n" maxlength="60" value="${esc(sh.name||"")}" placeholder="Авторазбор «Жибек Жолу»"></label><label class="full"><span>${t("about")}</span><textarea id="sh-a" maxlength="600">${esc(sh.about||"")}</textarea></label><label><span>${t("addr")}</span><input id="sh-ad" maxlength="100" value="${esc(sh.address||"")}" placeholder="Бишкек, рынок «Кудайберген», ряд 5"></label><label><span>${t("hours")}</span><input id="sh-h" maxlength="40" value="${esc(sh.hours||"")}" placeholder="Пн–Сб 9:00–18:00"></label><label><span>${t("tel")}</span><input id="sh-p" type="tel" maxlength="40" value="${esc(sh.phone||me.phone||"")}"></label>
@@ -1178,7 +1210,9 @@ async function myShop(el){
   <div class="full row"><button class="btn red">${t("shopsave")}</button><button type="button" class="btn soft" id="sh-open">${t("openshop")}</button></div></form>
   <h3 style="margin-top:22px">${t("batch")}</h3><p class="meta">${t("batchhelp")}</p>
   <div class="form"><label><span>${t("car")}</span><select id="bt-b"><option value=""></option>${BRANDS.map(x=>`<option>${x}</option>`).join("")}</select></label><label><span>${fl(FIELDS.parts[3])}</span><input id="bt-m" maxlength="40" placeholder="Camry 70"></label><label><span>${t("city")}</span><select id="bt-c">${CITIES.map(x=>`<option>${x}</option>`).join("")}</select></label><label><span>${t("cur")}</span><select id="bt-cur"><option>USD</option><option value="KGS">KGS (сом)</option></select></label><label><span>${fl(FIELDS.parts[5])}</span><select id="bt-cond"><option>Б/у</option><option>Новое</option></select></label><label><span>${t("tel")}</span><input id="bt-t" type="tel" maxlength="25" value="${esc(sh.phone||me.phone||"")}"></label>
-  <label class="full"><textarea id="bt-x" rows="7" placeholder="Бампер передний — 120$\nКапот; 150$\nФара левая б/у 8000 сом\nДиски R17 оригинал — 400$"></textarea></label><div class="full meta" id="bt-prev"></div><div class="full row"><button class="btn red" id="bt-go">${t("add")}</button></div></div>`;
+  <label class="full"><textarea id="bt-x" rows="7" placeholder="Бампер передний — 120$\nКапот; 150$\nФара левая б/у 8000 сом\nДиски R17 оригинал — 400$"></textarea></label><div class="full meta" id="bt-prev"></div><div class="full row"><button class="btn red" id="bt-go">${t("add")}</button></div></div>
+  <h3 style="margin-top:22px" id="feeds">🔄 ${LL("Автоимпорт прайса — обновляется каждый день","Прайсты автоимпорттоо — күн сайын жаңыланат")}</h3><div id="feedbox"></div>`;
+  renderFeeds(el.querySelector("#feedbox"));
   el.querySelector("#shf").onsubmit = async e => { e.preventDefault(); const v=id=>el.querySelector(id).value.trim(); try { await B.saveProfile({shop:{name:v("#sh-n"),about:v("#sh-a"),address:v("#sh-ad"),hours:v("#sh-h"),phone:v("#sh-p")}, delivery:{methods:[...el.querySelectorAll(".dm:checked")].map(x=>x.value), couriers: el.querySelector("#sh-cour").checked, cityFee:+v("#sh-df")||0, note:v("#sh-dn")}, ...(shLL ? {shopLL: shLL} : {})}); me = await B.me(); toast(t("saved")); } catch(x){ toast(x.message); } };
   el.querySelector("#sh-open").onclick = () => openShop(me.id);
   let shLL = null; mapPicker(el.querySelector("#sh-map"), CITIES[0], sh.lat ? [sh.lat, sh.lon] : null, v => { shLL = v; });
