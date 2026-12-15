@@ -177,11 +177,17 @@ window.B = {
   async shops(){ const { data, error } = await sb.from("shops").select("*").order("count", { ascending: false }).limit(200); fail(error); return data; },
 
   /* listings */
+  /* "similar listings" under an ad: same section, same make for cars, newest first */
+  async similar(a){
+    let q = sb.from("listings").select(SEL).eq("status", "active").eq("cat", a.cat).neq("id", a.id);
+    if ((a.cat === "auto" || a.cat === "parts") && a.attrs?.brand) q = q.eq("attrs->>brand", a.attrs.brand);
+    const { data, error } = await q.order("created_at", { ascending: false }).limit(6); fail(error); return data.map(norm);
+  },
   async feed(f, offset){
     let q = sb.from("listings").select(SEL, { count: "exact" }).eq("status", "active");
     if (f.cat === "fav") q = q.in("id", f.favs.filter(x => /^[0-9a-f-]{36}$/.test(x)).concat("00000000-0000-0000-0000-000000000000"));
     else if (f.cat !== "all") q = q.eq("cat", f.cat);
-    if (f.sub) q = q.eq(f.cat === "auto" ? "attrs->>brand" : f.cat === "parts" ? "attrs->>zone" : "attrs->>deal", f.sub);
+    if (f.sub) q = q.eq(f.cat === "auto" ? "attrs->>brand" : f.cat === "parts" ? "attrs->>zone" : f.cat === "jobs" ? "attrs->>type" : "attrs->>deal", f.sub);
     if (f.city) q = q.eq("city", f.city);
     const lk = v => String(v).replace(/[%*,()"]/g, "");
     for (const [k, v] of Object.entries(f.af || {})) {

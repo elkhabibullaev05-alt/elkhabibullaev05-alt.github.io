@@ -314,7 +314,8 @@ body{padding-bottom:76px}.card.wide .wpr{font-size:18px}}
  #b-chat,#b-me,#b-post{display:none}
  header h1{display:none}
  .cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible;padding:12px 0 14px}
- .cat{min-width:0;padding:8px 2px;font-size:10.5px;gap:4px;border-radius:12px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;text-align:center}
+ .cat{min-width:0;padding:8px 2px;font-size:10.5px;gap:4px;border-radius:12px;overflow-wrap:normal;word-break:normal;text-align:center}
+ .cat[data-c="fav"]{display:none} /* favourites live in the bottom bar on phones */
  .filters{gap:8px;padding-top:12px}.filters>.f:first-child{flex:1 1 100%}.filters>.f:first-child select{width:100%}
  #f-tog,#b-near{flex:1 1 0;justify-content:center;min-height:44px}
  .cat svg{width:24px;height:24px}
@@ -367,8 +368,8 @@ body{padding-bottom:76px}.card.wide .wpr{font-size:18px}}
 <label class="f fx"><span data-t="pmax">до, $</span><input id="pmax" type="number" inputmode="numeric" min="0" placeholder="∞"></label>
 <label class="f fx"><span data-t="sort">Сортировка</span><select id="sort"></select></label>
 <div class="carf hide" id="carf">
-<label class="f ac"><span data-t="cf_brand">Марка</span><input id="cf-b" autocomplete="off" placeholder="Hyundai"><div class="acl" hidden></div></label>
-<label class="f ac"><span data-t="cf_model">Модель</span><input id="cf-m" autocomplete="off" placeholder="Sonata"><div class="acl" hidden></div></label>
+<label class="f ac"><span data-t="cf_brand">Марка</span><input id="cf-b" autocomplete="off" placeholder="Любая"><div class="acl" hidden></div></label>
+<label class="f ac"><span data-t="cf_model">Модель</span><input id="cf-m" autocomplete="off" placeholder="Любая"><div class="acl" hidden></div></label>
 <label class="f"><span data-t="cf_gen">Поколение</span><select id="cf-g"><option value=""></option></select></label>
 <button type="button" class="chip" id="cf-x" data-t="cf_clear">Сбросить авто</button>
 </div>

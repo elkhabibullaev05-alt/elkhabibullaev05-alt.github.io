@@ -155,12 +155,14 @@ function fillStatic(){
   $("#l-ru").classList.toggle("on",lang==="ru"); $("#l-kg").classList.toggle("on",lang==="kg"); $("#l-uz").classList.toggle("on",lang==="uz");
   const c=$("#city").value; $("#city").innerHTML=`<option value="">${t("anyc")}</option>`+CITIES.map(x=>`<option>${x}</option>`).join(""); $("#city").value=c;
   const s=$("#sort").value||"new"; $("#sort").innerHTML=["new","cheap","dear"].map(k=>`<option value="${k}">${t(k)}</option>`).join(""); $("#sort").value=s;
-  $("#cats").innerHTML = CATS.concat("shops","vin","fav").map(k=>`<button class="cat${cat===k?" on":""}" data-c="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${k==="fav"?'<path d="M12 20s-7-4.6-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.4 12 20 12 20z"/>':ICON[k]}</svg>${t(k)}</button>`).join("");
+  $("#cats").innerHTML = CATS.concat("shops","vin","fav").map(k=>`<button class="cat${cat===k?" on":""}" data-c="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${k==="fav"?'<path d="M12 20s-7-4.6-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.4 12 20 12 20z"/>':ICON[k]}</svg>${k==="parts"?LL("Запчасти","Тетиктер"):k==="realty"?LL("Жильё","Үй-жай"):t(k)}</button>`).join("");
+  const anyL = LL("Любая","Каалаган"); $("#cf-b").placeholder = anyL; $("#cf-m").placeholder = anyL;
   renderSub(); renderSmart(); renderGrid(); renderTops(); renderCarF(); renderAF();
 }
 function renderSub(){
   let chips = [];
-  if (cat==="auto") chips = BRANDS.slice(0,12).map(x=>[x,x]);
+  /* auto: brand is picked in the Марка field above, a second row of brand chips only doubled it */
+  if (cat==="jobs") chips = [["Вакансия",LL("Вакансии","Вакансиялар")],["Резюме",LL("Резюме","Резюме")]];
   else if (cat==="parts") chips = PARTS.ZONES.map(z=>[z,z]);
   else if (cat==="realty") chips = [["Продажа",LL("Продажа","Сатуу")],["Аренда долгосрочная",LL("Аренда","Ижара")],["Аренда посуточно",LL("Посуточно","Күнүмдүк")]];
   $("#sub").innerHTML = chips.map(([v,l])=>`<button class="chip${sub===v?" on":""}" data-s="${esc(v)}">${esc(l)}</button>`).join("");
@@ -175,7 +177,21 @@ const wideHtml = a => { const n = Math.min(10, Math.max(1, (a.photos || []).leng
   ${+a.price && somOf(a) >= 150000 ? `<div class="wcr" title="${esc(LL("Примерно: 48 месяцев, без первого взноса, ~12% в год","Болжол менен: 48 ай, алгачкы төлөмсүз, жылына ~12%"))}"><span class="pill g">≈ ${fmt(perMonth(somOf(a)))} ${t("som")}</span> <span class="meta">${t("permo")}</span></div>` : ""}
   <div class="wt">${esc(a.title)}</div><div class="meta">${esc(line(a))}</div><div class="meta">${esc(a.city)}${distTxt(a)}</div><div class="meta rft"><span>↑ ${when(a.created_at)}</span><span>👁 ${fmt(a.views || 0)}</span></div></div></div>`; };
 let lastTotal = 0;
-function renderAutoHead(){ const on = cat === "auto"; $("#autohead").classList.toggle("hide", !on); $("#ah-new").classList.toggle("hide", !on); if (on) $("#ah-n").textContent = fmt(lastTotal) + " " + t("offers"); }
+function renderAutoHead(){ const on = cat === "auto"; $("#autohead").classList.toggle("hide", !on); $("#ah-new").classList.toggle("hide", !on); if (on) $("#ah-n").textContent = fmt(lastTotal) + " " + (lang === "ru" ? ruPlural(lastTotal, "предложение", "предложения", "предложений") : t("offers")); }
+/* an empty list says why and offers the next step instead of a dead end */
+function emptyHtml(){
+  const q = $("#q").value.trim(), filtered = q || $("#city").value || sub || ((cat === "auto" || cat === "parts") && carF()) ||Object.keys(af || {}).length || $("#pmin").value || $("#pmax").value;
+  if (cat === "fav") return `<div class="empty">♡ ${LL("Здесь будут объявления, которые вы сохраните. Нажмите ♡ на любом объявлении.","Бул жерде сакталган жарнамалар болот. Каалаган жарнамадагы ♡ басыңыз.")}<div class="row" style="justify-content:center;margin-top:12px"><button class="btn red" data-empty="all">${LL("Смотреть объявления","Жарнамаларды көрүү")}</button></div></div>`;
+  const where = cat === "all" ? "" : ` «${t(cat)}»`;
+  return `<div class="empty">${filtered ? LL("По вашему запросу ничего не нашлось.","Сурооңуз боюнча эч нерсе табылган жок.") : LL("В разделе","Бөлүмдө") + where + " " + LL("пока нет объявлений — станьте первым!","азырынча жарнама жок — биринчи болуңуз!")}
+  <div class="row" style="justify-content:center;margin-top:12px;flex-wrap:wrap">${filtered ? `<button class="btn soft" data-empty="reset">${LL("Сбросить фильтры","Чыпкаларды тазалоо")}</button>` : ""}<button class="btn red" data-empty="post">+ ${LL("Подать объявление бесплатно","Акысыз жарнама берүү")}</button></div></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-empty]"); if (!b) return; const k = b.dataset.empty;
+  if (k === "post") $("#b-post").click();
+  else if (k === "all") $('#cats [data-c="all"]').click();
+  else { $("#q").value = ""; $("#city").value = ""; $("#pmin").value = ""; $("#pmax").value = ""; sub = ""; af = {}; carSel = {b: "", m: "", g: ""}; ls.set("jcar", carSel); renderSub(); renderCarF(); renderAF(); reload(); } });
+/* 1 предложение, 2 предложения, 5 предложений */
+function ruPlural(n, one, few, many){ n = Math.abs(n) % 100; const d = n % 10; return n > 10 && n < 20 ? many : d === 1 ? one : d >= 2 && d <= 4 ? few : many; }
 function openCredit(pre){
   const b = openDlg(t("ah_cr"), `<div class="form"><label><span>${LL("Цена, сом","Баасы, сом")}</span><input id="cr-p" type="number" inputmode="numeric" value="${pre ? Math.round(pre) : ""}" placeholder="1 000 000"></label>
   <label><span>${LL("Первый взнос, %","Алгачкы төлөм, %")}</span><input id="cr-d" type="number" inputmode="numeric" value="20" min="0" max="90"></label>
@@ -323,7 +339,7 @@ function renderGrid(){
   renderMap();
   const list = myLL ? [...feed].sort((a, b) => (kmTo(llOf(a)) ?? 1e9) - (kmTo(llOf(b)) ?? 1e9)) : feed;
   const wide = cat === "auto"; $("#grid").classList.toggle("feedw", wide); renderAutoHead(); renderRHead(); if (cat === "realty") calcMarket(feed);
-  $("#grid").innerHTML = list.length ? list.map(wide ? wideHtml : cat === "realty" ? rcardHtml : cardHtml).join("") : `<div class="empty">${t("empty")}</div>`;
+  $("#grid").innerHTML = list.length ? list.map(wide ? wideHtml : cat === "realty" ? rcardHtml : cardHtml).join("") : emptyHtml();
 }
 /* ---------- per-category attribute filters (built from FIELDS) ---------- */
 let af = {}, afOpen = false;
@@ -579,7 +595,9 @@ function openDlg(title, html, cls="db"){
 $("#dlg-x").onclick = () => dlg.close();
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 dlg.addEventListener("close", () => { if (onClose) { onClose(); onClose = null; } });
-const needLogin = () => { if (me) return false; toast(t("need")); openAuth(); return true; };
+/* what the person wanted before signing in (post an ad, open chats); done right after sign-in */
+let afterLogin = null;
+const needLogin = next => { if (me) return false; afterLogin = typeof next === "function" ? next : null; toast(t("need")); openAuth(); return true; };
 
 /* ---------- listing page ---------- */
 async function openAd(id){
@@ -618,6 +636,12 @@ async function openAd(id){
   const k = b.querySelector("#ad-block"); if (k) k.onclick = async () => { await B.adminBlock(a.id); toast(t("done")); dlg.close(); load(true); };
   const rp = b.querySelector("#ad-rep"); if (rp) rp.onclick = () => { if (needLogin()) return; reportBox(b.querySelector("#ad-repbox"), {listing_id: a.id, target_id: a.user_id}); };
   const bl = b.querySelector("#ad-blk"); if (bl) bl.onclick = () => blockUser(a.user_id, s.name);
+  /* similar listings keep the buyer browsing instead of going back to the list */
+  B.similar?.(a).then(list => { list = list.filter(x => !blocked.has(x.user_id)); if (!list.length || !dlg.open) return;
+    list.forEach(x => cache.set(x.id, x));
+    b.insertAdjacentHTML("beforeend", `<h3 style="margin:22px 0 10px">${LL("Похожие объявления","Окшош жарнамалар")}</h3><div class="grid sim">${list.map(cardHtml).join("")}</div>`);
+    b.querySelector(".sim").addEventListener("click", e => { const c = e.target.closest(".card[data-id]"); if (!c || e.target.closest("button")) return; openAd(c.dataset.id); });
+  }).catch(() => {});
 }
 /* ---------- safety: report & block (App Store 1.2, Google Play UGC policy) ---------- */
 const REASONS = () => [["fraud", LL("Мошенничество","Алдамчылык")], ["prohibited", LL("Запрещённый товар","Тыюу салынган товар")], ["spam", LL("Спам или повтор","Спам же кайталоо")], ["wrong", LL("Неверная цена или описание","Туура эмес баа же сүрөттөмө")], ["offensive", LL("Оскорбления","Кордоо")], ["other", LL("Другое","Башка")]];
@@ -819,7 +843,7 @@ function postLayout(b, saved){
   new MutationObserver(() => fold()).observe(box, {childList: true}); fold();
 }
 function openPost(){
-  if (needLogin()) return;
+  if (needLogin(openPost)) return;
   const d = ls.get("jd",{});
   const b = openDlg(t("newad"), `<form class="db form" id="pf">
   <div class="full"><span class="meta">${LL("Что вы продаёте?","Эмне сатасыз?")}</span><div class="bigcats" id="p-big"><button type="button" data-c="auto"><span>🚗</span>${LL("Авто и техника","Унаа жана техника")}</button><button type="button" data-c="realty"><span>🏠</span>${LL("Недвижимость","Кыймылсыз мүлк")}</button><button type="button" data-c="other"><span>📦</span>${LL("Другое","Башка")}</button></div></div>
@@ -1305,7 +1329,7 @@ function openTop(id){
 
 /* ---------- chat ---------- */
 async function openChats(){
-  if (needLogin()) return;
+  if (needLogin(openChats)) return;
   $("#chat-dot").classList.add("hide");
   const b = openDlg(t("chats"), `<p class="meta">${t("load")}</p>`);
   const cs = (await B.convs().catch(()=>[])).filter(c => !blocked.has(c.other_id));
@@ -1333,19 +1357,21 @@ async function googleTap(box){
   const raw = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
   const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)))].map(b => b.toString(16).padStart(2, "0")).join("");
   google.accounts.id.initialize({ client_id: GCID, nonce: hash, use_fedcm_for_prompt: true, itp_support: true, context: "signin",
-    callback: async r => { try { await B.googleIdToken(r.credential, raw); if (dlg.open) dlg.close(); toast("✓"); } catch (e) { toast(e.message); } } });
+    callback: async r => { try { await B.googleIdToken(r.credential, raw); dispatchEvent(new Event("jarnama:signedin")); if (dlg.open) dlg.close(); } catch (e) { toast(e.message); } } });
   if (box) google.accounts.id.renderButton(box, { theme: "outline", size: "large", shape: "pill", text: "continue_with", width: Math.min(box.clientWidth || 320, 400), locale: lang === "kg" ? "ky" : "ru" });
   google.accounts.id.prompt();
 }
 function openAuth(){
   if (!B.authMethods.length) { toast(t("ro")); return; }
   let kind = B.authMethods.includes("email") ? "email" : "phone";
-  const b = openDlg(t("signin"), `<p class="meta" style="text-align:center;margin:0 0 10px">${LL("iPhone — войдите через Apple или Google. Android (Samsung и др.) — через Google (Gmail). Можно и по почте.","iPhone — Apple же Google аркылуу кириңиз. Android (Samsung ж.б.) — Google (Gmail) аркылуу. Почта менен да болот.")}</p>${B.authMethods.includes("apple")?`<button class="btn apple" id="au-a" style="width:100%;margin-bottom:8px"> ${LL("Войти через Apple","Apple аркылуу кирүү")}</button>`:""}${B.authMethods.includes("google")?`<button class="btn soft" id="au-g" style="width:100%">${t("google")}</button><p class="meta" style="text-align:center">или</p>`:""}<div class="tabs2">${B.authMethods.filter(m=>m!=="google"&&m!=="apple").map(m=>`<button class="chip${m===kind?" on":""}" data-k="${m}">${t(m)}</button>`).join("")}</div><form class="form" id="auf"><label class="full"><span id="au-l">${t(kind)}</span><input id="au-v" required></label><label class="full hide" id="au-cl"><span>${t("code")}</span><input id="au-c" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label><div class="full err" id="au-e"></div><div class="full"><button class="btn red" id="au-go">${t("getcode")}</button></div></form>`);
+  const other = B.authMethods.filter(m=>m!=="google"&&m!=="apple");
+  const note = B.authMethods.includes("apple") ? LL("Войдите через Apple или Google — без пароля. Можно и по почте.","Apple же Google аркылуу кириңиз — сырсөзсүз. Почта менен да болот.") : LL("Войдите через Google (Gmail) — без пароля. Можно и по почте.","Google (Gmail) аркылуу кириңиз — сырсөзсүз. Почта менен да болот.");
+  const b = openDlg(t("signin"), `<p class="meta" style="text-align:center;margin:0 0 10px">${note}</p>${B.authMethods.includes("apple")?`<button class="btn apple" id="au-a" style="width:100%;margin-bottom:8px"> ${LL("Войти через Apple","Apple аркылуу кирүү")}</button>`:""}${B.authMethods.includes("google")?`<button class="btn soft" id="au-g" style="width:100%">${t("google")}</button><p class="meta" style="text-align:center">${LL("или по почте","же почта аркылуу")}</p>`:""}<div class="tabs2"${other.length < 2 ? ' style="display:none"' : ""}>${other.map(m=>`<button class="chip${m===kind?" on":""}" data-k="${m}">${t(m)}</button>`).join("")}</div><form class="form" id="auf"><label class="full"><span id="au-l">${t(kind)}</span><input id="au-v" required></label><label class="full hide" id="au-cl"><span>${t("code")}</span><input id="au-c" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label><div class="full err" id="au-e"></div><div class="full"><button class="btn red" id="au-go">${t("getcode")}</button></div></form>`);
   let step = 1;
   const setKind = k => { kind = k; step = 1; b.querySelector("#au-l").textContent = t(k); const v=b.querySelector("#au-v"); v.type = k==="email"?"email":"tel"; v.placeholder = k==="email"?"name@mail.com":"+996 555 123 456"; b.querySelector("#au-cl").classList.add("hide"); b.querySelector("#au-go").textContent = t("getcode"); b.querySelectorAll("[data-k]").forEach(y=>y.classList.toggle("on",y.dataset.k===k)); };
   setKind(kind);
   b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>setKind(x.dataset.k));
-  const done = () => { if (dlg.open) dlg.close(); toast("✓"); let n = 0; const go = () => { if (me) openMe(); else if (++n < 10) setTimeout(go, 400); }; setTimeout(go, 400); };
+  const done = () => { if (dlg.open) dlg.close(); toast("✓"); let n = 0; const go = () => { if (me) { const next = afterLogin; afterLogin = null; (next || openMe)(); } else if (++n < 10) setTimeout(go, 400); }; setTimeout(go, 400); };
   addEventListener("jarnama:signedin", done, { once: true });
   const g = b.querySelector("#au-g"); if (g) g.onclick = () => B.google().catch(e=>toast(e.message));
   const ap = b.querySelector("#au-a"); if (ap) ap.onclick = () => B.apple().then(done).catch(e=>toast(e.message));
@@ -1370,7 +1396,7 @@ const onCards = e => {
   const c = e.target.closest("[data-id]"); if (c) openAd(c.dataset.id);
 };
 ["#grid","#tops","#dlg-b"].forEach(s=>{ $(s).addEventListener("click", onCards); $(s).addEventListener("keydown", e=>{ if(e.key==="Enter"&&e.target.dataset?.id) openAd(e.target.dataset.id); }); });
-$("#sf").onsubmit = e => { e.preventDefault(); reload(); };
+$("#sf").onsubmit = e => { e.preventDefault(); if (cat === "fav") { const a = $('#cats [data-c="all"]'); cat = "all"; sub = ""; $("#cats").querySelectorAll(".cat").forEach(x => x.classList.toggle("on", x === a)); renderSub(); renderCarF(); renderAF(); } reload(); }; /* a search from Favourites looks everywhere */
 $("#smart").addEventListener("click", e => {
   const r = e.target.closest("[data-rq]"); if (r) { $("#q").value = r.dataset.rq; reload(); return; }
   const z = e.target.closest("[data-z]"); if (z) { if (cat!=="parts") { cat="parts"; fillStatic(); } $("#q").value=""; sub = sub===z.dataset.z?"":z.dataset.z; renderSub(); reload(); }
