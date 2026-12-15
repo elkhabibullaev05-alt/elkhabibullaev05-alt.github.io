@@ -842,8 +842,33 @@ function postLayout(b, saved){
   };
   new MutationObserver(() => fold()).observe(box, {childList: true}); fold();
 }
-function openPost(){
-  if (needLogin(openPost)) return;
+/* "Sell" first asks what is sold (like big car apps): one tap picks the section and vehicle type, then the form opens ready for it */
+const SELL = [["auto","car","🚗","Легковые","Жеңил унаалар"],["auto","truck","🚚","Грузовики и фургоны","Жүк ташуучулар жана фургондор"],["auto","special","🚜","Спецтехника","Атайын техника"],["auto","bus","🚌","Автобусы и микроавтобусы","Автобустар"],["auto","moto","🏍","Мото и квадро","Мото жана квадро"],["parts","","🔧","Запчасти","Тетиктер"],["realty","","🏠","Недвижимость","Кыймылсыз мүлк"],["jobs","","💼","Работа","Иш"],["services","","🛠","Услуги","Кызматтар"],["electronics","","📱","Электроника","Электроника"],["home","","🛋","Для дома","Үй үчүн"],["clothes","","👗","Одежда","Кийим"],["kids","","🧸","Детям","Балдарга"],["animals","","🐑","Животные","Жаныбарлар"]];
+function openSell(){
+  if (needLogin(openSell)) return;
+  const b = openDlg(LL("Что вы продаёте?","Эмне сатасыз?"), `<div class="sell">${SELL.map((x,i)=>`<button type="button" data-s="${i}"><span class="si">${x[2]}</span><span class="grow">${esc(LL(x[3],x[4]))}</span><i>›</i></button>`).join("")}</div>`);
+  b.querySelector(".sell").onclick = e => { const x = e.target.closest("[data-s]"); if (!x) return; const s = SELL[+x.dataset.s]; openPost({cat: s[0], vt: s[1], ic: s[2], lab: LL(s[3], s[4])}); };
+}
+/* full-screen list with search, for brand / model on phones */
+function listSheet(title, items, popular){
+  return new Promise(res => {
+    const w = document.createElement("div"); w.className = "lsheet";
+    w.innerHTML = `<div class="lsh"><button type="button" class="lsx" aria-label="${LL("Назад","Артка")}">‹</button><b>${esc(title)}</b></div><div class="lsqw"><input type="search" class="lsq" placeholder="🔍 ${LL("Поиск","Издөө")}" autocomplete="off" spellcheck="false"></div><div class="lsl"></div>`;
+    const l = w.querySelector(".lsl"), q = w.querySelector(".lsq");
+    const btn = x => `<button type="button">${esc(x)}</button>`;
+    const draw = () => { const v = q.value.trim(), nv = CARS.norm(v);
+      const f = v ? items.filter(x => CARS.norm(x).includes(nv)).sort((x, y) => (CARS.norm(y).startsWith(nv)) - (CARS.norm(x).startsWith(nv))) : items;
+      l.innerHTML = (!v && popular && popular.length ? `<p class="lsg">${LL("Популярные","Популярдуу")}</p>${popular.map(btn).join("")}<p class="lsg">${LL("Все","Баары")}</p>` : "") + f.map(btn).join("") + (v && !f.some(x => CARS.norm(x) === nv) ? `<button type="button" data-own="1">✍️ ${esc(v)} <small class="meta">— ${LL("моего варианта нет в списке","менин вариантым тизмеде жок")}</small></button>` : ""); };
+    const done = v => { w.remove(); res(v); };
+    l.onclick = e => { const x = e.target.closest("button"); if (x) done(x.dataset.own ? q.value.trim() : x.textContent); };
+    w.querySelector(".lsx").onclick = () => done(null);
+    q.oninput = draw; draw(); dlg.appendChild(w); setTimeout(() => q.focus(), 60);
+  });
+}
+const POPB = ["Toyota","Lexus","Hyundai","Kia","Honda","Mercedes-Benz","BMW","Chevrolet","Daewoo","Subaru","Mitsubishi","Nissan","Volkswagen","Audi","BYD","Ford"];
+function openPost(pre){
+  pre = pre && pre.cat ? pre : null;
+  if (needLogin(() => openPost(pre))) return;
   const d = ls.get("jd",{});
   const b = openDlg(t("newad"), `<form class="db form" id="pf">
   <div class="full"><span class="meta">${LL("Что вы продаёте?","Эмне сатасыз?")}</span><div class="bigcats" id="p-big"><button type="button" data-c="auto"><span>🚗</span>${LL("Авто и техника","Унаа жана техника")}</button><button type="button" data-c="realty"><span>🏠</span>${LL("Недвижимость","Кыймылсыз мүлк")}</button><button type="button" data-c="other"><span>📦</span>${LL("Другое","Башка")}</button></div></div>
@@ -903,6 +928,13 @@ function openPost(){
       else show(md, CARS.findModel(tk, md.value), ([bb, m]) => { br.value = bb; md.value = m; fillGen(); autoTitle(); }); };
     br.oninput = br.onfocus = brandList; br.onblur = () => { hide(br); const cb = CARS.canon(tk, br.value); if (cb) br.value = cb; autoTitle(); };
     if (md) { md.oninput = md.onfocus = modelList; md.onblur = () => { hide(md); fillGen(); autoTitle(); }; }
+    if (matchMedia("(max-width:760px)").matches) {
+      const sheetIn = (inp, fn) => { inp.setAttribute("inputmode", "none"); inp.oninput = null; let busy = false; inp.onfocus = () => { inp.blur(); if (busy) return; busy = true; fn().finally(() => { busy = false; }); }; };
+      sheetIn(br, async () => { const all = CARS.brands(tk); const v = await listSheet(LL("Марка","Марка"), all, POPB.filter(x => all.includes(x)));
+        if (!v) return; br.value = CARS.canon(tk, v) || v; br.dataset.auto = ""; if (md) md.value = ""; fillGen(); autoTitle(); if (md) setTimeout(() => md.focus(), 80); });
+      if (md) sheetIn(md, async () => { const cb = CARS.canon(tk, br.value); if (!br.value.trim()) { br.focus(); return; }
+        const v = await listSheet(cb || br.value, cb ? CARS.models(tk, cb) : []); if (!v) return; md.value = v; fillGen(); autoTitle(); });
+    }
     const yr = b.querySelector("#fa-year"); if (yr) yr.addEventListener("change", autoTitle);
     [br, md].forEach(i => i && i.addEventListener("keydown", e => { const l = i.nextElementSibling; if (e.key === "Escape") l.hidden = true; if (e.key === "Enter" && !l.hidden && l.firstElementChild) { e.preventDefault(); l.firstElementChild.dispatchEvent(new PointerEvent("pointerdown", {bubbles: true})); } }));
   }
@@ -936,6 +968,12 @@ function openPost(){
     sel.value = k !== "other" ? k : (["auto","realty"].includes(sel.value) ? "parts" : sel.value); attrs(); vinHint(); big(); };
   if (!["auto","realty","parts","jobs","electronics","services","home","clothes","kids","animals"].includes(cat)) b.querySelector("#p-cat").value = "auto";
   attrs(); vinHint(); big(); b.querySelector("#p-cat").onchange = () => { attrs(); vinHint(); big(); };
+  if (pre) { const sel = b.querySelector("#p-cat"); sel.value = pre.cat; sel.dispatchEvent(new Event("change"));
+    const vt = b.querySelector("#fa-vtype"), vl = pre.vt && (CARS.TYPES.find(x => x[0] === pre.vt) || [])[1];
+    if (vt && vl) { vt.value = vl; vt.dispatchEvent(new Event("change")); }
+    b.querySelector("#p-big").closest(".full").hidden = true; b.querySelector("#p-catw").hidden = true;
+    const hd = document.createElement("div"); hd.className = "full sellhd"; hd.innerHTML = `<span>${pre.ic}</span><b class="grow">${esc(pre.lab)}</b><button type="button" class="btn soft sm">${LL("Изменить","Өзгөртүү")}</button>`;
+    hd.querySelector("button").onclick = openSell; b.querySelector("#pf").prepend(hd); }
   b.querySelector("#p-title").oninput = e => { e.target.dataset.auto = ""; if (b.querySelector("#p-cat").value!=="parts") return; const d = PARTS.detect(e.target.value), pt=b.querySelector("#fa-part"), zn=b.querySelector("#fa-zone"), br=b.querySelector("#fa-brand");
     if (d.part && (!pt.value || pt.dataset.auto)) { pt.value=d.part; pt.dataset.auto=1; } if (d.zone && (!zn.value || zn.dataset.auto)) { zn.value=d.zone; zn.dataset.auto=1; }
     const bm = CARS.brands("car").find(x=>x!=="Другая" && PARTS.norm(e.target.value).includes(PARTS.norm(x))); if (bm && (!br.value || br.dataset.auto)) { br.value=bm; br.dataset.auto=1; } };
@@ -1172,13 +1210,20 @@ async function openMe(start){
   const st = start && b.querySelector(`[data-tab="${start}"]`); if (st) st.click(); else myAds(b.querySelector("#tab"));
   accHead(b);
 }
-async function myAds(el){
+async function myAds(el, tab){
   el.innerHTML = `<p class="meta">${t("load")}</p>`;
-  const items = await B.mine().catch(()=>[]);
-  items.forEach(a=>cache.set(a.id,a));
-  el.innerHTML = items.length ? `<div class="list">${items.map(a=>`<div class="li"><span style="width:64px;height:48px;overflow:hidden;border-radius:8px;flex:none">${pic(a)}</span><span class="grow"><b>${esc(a.title)}</b><br><span class="meta">${a.status==="hidden"?t("hidden")+" · ":""}${a.top?"TOP · ":""}${fmt(a.views||0)} ${t("views")}</span></span><span class="row">${B.requestTop ? `<button class="btn post" data-top="${esc(a.id)}">${t("raise")}</button>` : ""}<button class="btn soft" data-hide="${esc(a.id)}" data-st="${a.status==="hidden"?"active":"hidden"}">${a.status==="hidden"?t("show"):t("hide")}</button><button class="btn soft" data-del="${esc(a.id)}">${t("del")}</button></span></div>`).join("")}</div>` : `<p class="meta">${t("none")}</p>`;
-  el.querySelectorAll("[data-del]").forEach(x=>x.onclick=async()=>{x.disabled=true;await B.remove(x.dataset.del).catch(e=>toast(e.message));myAds(el);load(true)});
-  el.querySelectorAll("[data-hide]").forEach(x=>x.onclick=async()=>{x.disabled=true;await B.setStatus(x.dataset.hide,x.dataset.st).catch(e=>toast(e.message));myAds(el);load(true)});
+  const all = await B.mine().catch(()=>[]);
+  all.forEach(a=>cache.set(a.id,a));
+  const grp = {act: all.filter(a => a.status === "active"), hid: all.filter(a => a.status === "hidden"), blk: all.filter(a => a.status === "blocked")};
+  tab = tab && grp[tab] ? tab : "act"; const items = grp[tab];
+  const tabsH = all.length ? `<div class="seg mtabs">${[["act",LL("Активные","Активдүү")],["hid",LL("Неактивные","Активдүү эмес")]].concat(grp.blk.length ? [["blk",LL("Заблокированные","Бөгөттөлгөн")]] : []).map(([k,n]) => `<button type="button" data-mt="${k}"${k===tab?' class="on"':""}>${n} (${grp[k].length})</button>`).join("")}</div>` : "";
+  el.innerHTML = tabsH + (items.length ? `<div class="mylist">${items.map(a => `<div class="myc"><span class="myp" data-open="${esc(a.id)}">${pic(a)}</span><div class="grow"><b class="myt" data-open="${esc(a.id)}">${esc(a.title)}</b><div class="myprice">${priceHtml(a)}</div><span class="meta">${a.top?"TOP · ":""}${fmt(a.views||0)} ${t("views")}</span>${a.status==="hidden" ? `<div class="mywarn">⚠️ ${LL("Объявление неактивно — покупатели его не видят","Жарнама активдүү эмес — сатып алуучулар аны көрбөйт")}</div><button class="btn red myact" data-hide="${esc(a.id)}" data-st="active">${LL("Активировать","Активдештирүү")}</button>` : ""}${a.status==="blocked" ? `<div class="mywarn">⛔ ${LL("Заблокировано модератором","Модератор бөгөттөгөн")}</div>` : ""}<div class="row">${a.status==="active" && B.requestTop ? `<button class="btn post sm" data-top="${esc(a.id)}">${t("raise")}</button>` : ""}${a.status==="active" ? `<button class="btn soft sm" data-hide="${esc(a.id)}" data-st="hidden">${t("hide")}</button>` : ""}<button class="btn soft sm" data-del="${esc(a.id)}">${t("del")}</button></div></div></div>`).join("")}</div>` : `<div class="empty"><p class="meta">${all.length ? LL("В этом разделе пусто","Бул бөлүм бош") : LL("Здесь появятся ваши объявления","Бул жерде жарнамаларыңыз чыгат")}</p>${all.length ? "" : `<button type="button" class="btn red" data-newad="1">+ ${LL("Подать объявление","Жарнама берүү")}</button>`}</div>`);
+  el.querySelectorAll("[data-mt]").forEach(x => x.onclick = () => myAds(el, x.dataset.mt));
+  el.querySelectorAll("[data-open]").forEach(x => x.onclick = () => openAd(x.dataset.open));
+  const na = el.querySelector("[data-newad]"); if (na) na.onclick = openSell;
+  if (false) el.innerHTML = items.length ? `<div class="list">${items.map(a=>`<div class="li"><span style="width:64px;height:48px;overflow:hidden;border-radius:8px;flex:none">${pic(a)}</span><span class="grow"><b>${esc(a.title)}</b><br><span class="meta">${a.status==="hidden"?t("hidden")+" · ":""}${a.top?"TOP · ":""}${fmt(a.views||0)} ${t("views")}</span></span><span class="row">${B.requestTop ? `<button class="btn post" data-top="${esc(a.id)}">${t("raise")}</button>` : ""}<button class="btn soft" data-hide="${esc(a.id)}" data-st="${a.status==="hidden"?"active":"hidden"}">${a.status==="hidden"?t("show"):t("hide")}</button><button class="btn soft" data-del="${esc(a.id)}">${t("del")}</button></span></div>`).join("")}</div>` : `<p class="meta">${t("none")}</p>`;
+  el.querySelectorAll("[data-del]").forEach(x=>x.onclick=async()=>{ if (!confirm(LL("Удалить объявление навсегда?","Жарнаманы биротоло өчүрөсүзбү?"))) return; x.disabled=true;await B.remove(x.dataset.del).catch(e=>toast(e.message));myAds(el, tab);load(true)});
+  el.querySelectorAll("[data-hide]").forEach(x=>x.onclick=async()=>{x.disabled=true;await B.setStatus(x.dataset.hide,x.dataset.st).then(()=>toast("✓ " + (x.dataset.st==="active" ? LL("Объявление снова в продаже","Жарнама кайра сатыкта") : LL("Объявление скрыто","Жарнама жашырылды")))).catch(e=>toast(e.message));myAds(el, x.dataset.st==="active" ? "act" : tab);load(true)});
   el.querySelectorAll("[data-top]").forEach(x=>x.onclick=()=>openTop(x.dataset.top));
 }
 function parseLine(line, def){
@@ -1333,7 +1378,7 @@ async function openChats(){
   $("#chat-dot").classList.add("hide");
   const b = openDlg(t("chats"), `<p class="meta">${t("load")}</p>`);
   const cs = (await B.convs().catch(()=>[])).filter(c => !blocked.has(c.other_id));
-  b.innerHTML = (B.chatNote?`<p class="meta">${t("chatnote")}</p>`:"") + (cs.length ? `<div class="list">${cs.map(c=>`<button class="li" data-cv="${esc(c.id)}" data-tt="${esc(c.title)}" data-ou="${esc(c.other_id||"")}" data-on="${esc(c.other||"")}"><span class="grow"><b>${esc(c.title)}</b><br><span class="meta">${esc(c.other||"")} · ${when(c.last_at)}</span></span></button>`).join("")}</div>` : `<p class="meta">${t("nochats")}</p>`);
+  b.innerHTML = `<div class="warnbox">⚠️ <b>${LL("Остерегайтесь мошенников!","Алдамчылардан сак болуңуз!")}</b> ${LL("Не переводите предоплату незнакомым, встречайтесь лично и проверяйте документы.","Тааныбаган адамга алдын ала акча которбоңуз, жеке жолугуп, документтерди текшериңиз.")}</div>` + (B.chatNote?`<p class="meta">${t("chatnote")}</p>`:"") + (cs.length ? `<div class="list">${cs.map(c=>`<button class="li" data-cv="${esc(c.id)}" data-tt="${esc(c.title)}" data-ou="${esc(c.other_id||"")}" data-on="${esc(c.other||"")}"><span class="grow"><b>${esc(c.title)}</b><br><span class="meta">${esc(c.other||"")} · ${when(c.last_at)}</span></span></button>`).join("")}</div>` : `<p class="meta">${t("nochats")}</p>`);
   b.querySelectorAll("[data-cv]").forEach(x=>x.onclick=()=>openChat(x.dataset.cv, x.dataset.tt, x.dataset.ou, x.dataset.on));
 }
 async function openChat(cid, title, other, oname){
@@ -1422,11 +1467,23 @@ $("#b-near").onclick = () => {
 };
 $("#home").onclick = e => { e.preventDefault(); cat="all"; sub=""; $("#q").value=""; fillStatic(); reload(); };
 function relang(){ try { $("#count").textContent = `${t("found")}: ${lastTotal}`; renderGrid(); homeExtras(); } catch(e) {} }
-$("#f-tog").onclick = () => document.querySelector(".filters").classList.toggle("fopen");
+const fsb = document.createElement("button"); fsb.type = "button"; fsb.className = "btn red fshow"; fsb.hidden = true; document.body.appendChild(fsb);
+const fsync = () => { const fo = document.querySelector(".filters"); fsb.hidden = !(fo && fo.classList.contains("fopen")); fsb.textContent = `${LL("Показать","Көрсөтүү")}: ${fmt(lastTotal || 0)}`; };
+fsb.onclick = () => { document.querySelector(".filters").classList.remove("fopen"); fsync(); $("#grid").scrollIntoView({behavior: "smooth", block: "start"}); };
+new MutationObserver(fsync).observe($("#count"), {childList: true, characterData: true, subtree: true});
+$("#f-tog").onclick = () => { document.querySelector(".filters").classList.toggle("fopen"); fsync(); };
+/* light / dark / follow the phone */
+const THM = ["", "dark", "light"], thIco = {"": "🌗", dark: "🌙", light: "☀️"};
+const applyTheme = v => { if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = v === "dark" || (!v && matchMedia("(prefers-color-scheme: dark)").matches) ? "#12141a" : "#d8102a"; };
+let theme = ls.get("theme", ""); applyTheme(theme);
+const thb = document.createElement("button"); thb.type = "button"; thb.className = "thb"; thb.textContent = thIco[theme] || "🌗";
+thb.title = LL("Тема: светлая / тёмная / как в телефоне","Тема: жарык / караңгы / телефондогудай");
+thb.onclick = () => { theme = THM[(THM.indexOf(theme) + 1) % 3]; ls.set("theme", theme); applyTheme(theme); thb.textContent = thIco[theme]; toast(theme === "dark" ? LL("Тёмная тема","Караңгы тема") : theme === "light" ? LL("Светлая тема","Жарык тема") : LL("Тема как в телефоне","Тема телефондогудай")); };
+document.querySelector(".top .lang").before(thb);
 $("#l-ru").onclick = () => { lang="ru"; ls.set("jl",lang); fillStatic(); relang(); };
 $("#l-kg").onclick = () => { lang="kg"; ls.set("jl",lang); fillStatic(); relang(); };
 $("#l-uz").onclick = () => { lang="uz"; ls.set("jl",lang); fillStatic(); relang(); };
-$("#b-post").onclick = openPost; $("#b-me").onclick = () => me ? openMe() : openAuth(); $("#b-chat").onclick = openChats;
+$("#b-post").onclick = () => openSell(); $("#b-me").onclick = () => me ? openMe() : openAuth(); $("#b-chat").onclick = openChats;
 
 /* ---------- body paint scheme (seller marks painted / replaced / dented parts) ---------- */
 const PSTATE = [["Родная краска","#d3d8df","Заводдук боёк"],["Окрашено","#f5b800","Боёлгон"],["Заменено","#d8102a","Алмаштырылган"],["Вмятина / скол","#7b4ec9","Урулган / тытылган"]];
