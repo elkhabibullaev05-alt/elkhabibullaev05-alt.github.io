@@ -225,6 +225,9 @@ window.UZ = {
     "shopnote": "Do'koningizning o'z vitrinasi bo'lishi uchun do'kon nomini to'ldiring."
   },
   ll: {
+"Пример · тест": "Namuna · test",
+"Это пример объявления — для теста": "Bu namuna e'lon — test uchun",
+"Фото настоящие (свободная лицензия), но машина или квартира не продаётся. Так будет выглядеть ваше объявление.": "Rasmlar haqiqiy (erkin litsenziya), lekin mashina yoki kvartira sotilmaydi. Sizning e'loningiz ham shunday ko'rinadi.",
 "Работа": "Ish",
 "Услуги": "Xizmatlar",
 "Электроника": "Elektronika",
