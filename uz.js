@@ -225,6 +225,13 @@ window.UZ = {
     "shopnote": "Do'koningizning o'z vitrinasi bo'lishi uchun do'kon nomini to'ldiring."
   },
   ll: {
+"Номер есть": "Raqami bor",
+"Без номера": "Raqamsiz",
+"Почему без номера": "Nega raqamsiz",
+"Без номера — снята с учёта (техпаспорт есть)": "Raqamsiz — ro'yxatdan chiqarilgan (texpasport bor)",
+"Без номера — пригнана из-за рубежа / транзит": "Raqamsiz — chet eldan olib kelingan / tranzit",
+"Без номера — снята с учёта, техпаспорт есть": "Raqamsiz — ro'yxatdan chiqarilgan, texpasport bor",
+"🚫 Без госномера": "🚫 Davlat raqamisiz",
 "Пример · тест": "Namuna · test",
 "Это пример объявления — для теста": "Bu namuna e'lon — test uchun",
 "Фото настоящие (свободная лицензия), но машина или квартира не продаётся. Так будет выглядеть ваше объявление.": "Rasmlar haqiqiy (erkin litsenziya), lekin mashina yoki kvartira sotilmaydi. Sizning e'loningiz ham shunday ko'rinadi.",

@@ -193,6 +193,7 @@ window.B = {
     for (const [k, v] of Object.entries(f.af || {})) {
       if (!/^[a-z]+(:min|:max)?$/.test(k) || v === "" || v == null) continue;
       const [key, rng] = k.split(":");
+      if (key === "plates") { q = v === "yes" ? q.eq("attrs->>reg", "reg") : q.in("attrs->>reg", ["new", "off", "import", "none"]); continue; }
       if (rng === "min") q = q.gte("attrs->" + key, +v); else if (rng === "max") q = q.lte("attrs->" + key, +v); else q = q.eq("attrs->>" + key, String(v));
     }
     if (f.car && (f.cat === "parts" || f.cat === "auto")) {
