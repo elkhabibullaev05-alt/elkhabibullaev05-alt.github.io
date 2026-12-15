@@ -946,10 +946,16 @@ function openPost(){
     try {
       ls.set("jd",{name:v("#p-name"), tel:data.tel, city:data.city});
       if (v("#p-name") !== me.name) await B.saveProfile({name:v("#p-name"), phone:me.phone||data.tel}).catch(()=>{});
-      if (video) err.textContent = LL("Загружаем видео…","Видео жүктөлүүдө…");
-      if (spin || panos.length) err.textContent = LL("Загружаем 360° и панорамы…","360° жана панорамалар жүктөлүүдө…");
-      await B.create(data, files, video, {spin, panos});
-      dlg.close(); toast(t("sent")); cat = "all"; sub = ""; fillStatic(); load(true);
+      /* Upload in the background: the form closes at once, slow internet is retried for up to ~10 minutes */
+      dlg.close();
+      toast(LL("Объявление загружается в фоне. Можно пользоваться приложением, мы сообщим, когда опубликуем.","Жарнама фондо жүктөлүүдө. Тиркемени колдоно бериңиз, жарыяланганда кабарлайбыз."));
+      (async () => {
+        for (let a = 1; a <= 5; a++) {
+          try { await B.create(data, files, video, {spin, panos}); toast(t("sent")); cat = "all"; sub = ""; fillStatic(); load(true); return; }
+          catch (x) { if (a === 5) { alert(LL("Не удалось опубликовать объявление: ","Жарнама жарыяланган жок: ") + (x?.message || "Error")); return; } await new Promise(r => setTimeout(r, a * 30000)); }
+        }
+      })();
+      return;
     } catch(x) { err.textContent = x?.message || "Error"; }
     go.disabled = false;
   };

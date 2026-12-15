@@ -228,8 +228,8 @@ window.B = {
   videoUrl(p){ return `${C.SUPABASE_URL}/storage/v1/object/public/videos/${p.split("/").map(encodeURIComponent).join("/")}`; },
   async create(d, files, video, extra = {}){
     if (!me) throw new Error("Войдите в аккаунт");
-    const up = async (dirp, blobs) => { const out = []; for (let i = 0; i < blobs.length; i += 6) { const part = await Promise.all(blobs.slice(i, i + 6).map(async (bl, k) => { const path = `${me.id}/${dirp}/${String(i + k).padStart(2, "0")}.jpg`; const { error } = await sb.storage.from("photos").upload(path, bl, { contentType: "image/jpeg", upsert: true }); fail(error); return path; })); out.push(...part); } return out; };
-    const stamp = Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    const up = async (dirp, blobs) => { const out = []; for (let i = 0; i < blobs.length; i += 6) { const part = await Promise.all(blobs.slice(i, i + 6).map(async (bl, k) => { const path = `${me.id}/${dirp}/${String(i + k).padStart(2, "0")}.jpg`; const { error } = await sb.storage.from("photos").upload(path, bl, { contentType: "image/jpeg", upsert: false }); fail(error); return path; })); out.push(...part); } return out; };
+    const stamp = Date.now() + "-" + Math.random().toString(36).slice(2, 8);  /* new folder each try: plain inserts, no upsert (storage policy allows insert only) */
     if (extra.spin && extra.spin.length) d = { ...d, attrs: { ...(d.attrs || {}), spin: await up("spin-" + stamp, extra.spin) } };
     if (extra.panos && extra.panos.length) d = { ...d, attrs: { ...(d.attrs || {}), pano: await up("pano-" + stamp, extra.panos.map(p => p.blob)), panor: extra.panos.map(p => p.ratio) } };
     if (video) {
