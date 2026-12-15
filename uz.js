@@ -254,6 +254,8 @@ window.UZ = {
 "Жалобы": "Shikoyatlar",
 "Новых жалоб нет": "Yangi shikoyat yo'q",
 "Войти через Apple": "Apple orqali kirish",
+"iPhone — войдите через Apple или Google. Android (Samsung и др.) — через Google (Gmail). Можно и по почте.": "iPhone — Apple yoki Google orqali kiring. Android (Samsung va b.) — Google (Gmail) orqali. Pochta bilan ham bo'ladi.",
+"Укажите номер телефона — он сохранится в аккаунте, покупатели смогут позвонить": "Telefon raqamingizni yozing — akkauntda saqlanadi, xaridorlar qo'ng'iroq qila oladi",
 "Пополнить баланс онлайн": "Balansni onlayn to'ldirish",
 "Сумма, сом": "Summa, som",
 "Оплатить": "To'lash",

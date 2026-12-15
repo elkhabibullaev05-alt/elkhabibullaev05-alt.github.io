@@ -3,6 +3,31 @@
 const C = window.JCFG;
 const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, {auth:{persistSession:true, detectSessionInUrl:true, flowType:"pkce"}});
 const PAGE = 30;
+/* Inside the iPhone/Android app (Capacitor): Google refuses sign-in inside an embedded web view,
+   so OAuth opens in the system browser sheet and comes back through the app link kg.jarnama.app://auth */
+const CAP = window.Capacitor;
+const NATIVE = !!CAP?.isNativePlatform?.();
+const IOS = NATIVE && CAP.getPlatform?.() === "ios";
+const APP_CB = "kg.jarnama.app://auth";
+const plug = n => CAP?.Plugins?.[n] || (CAP?.registerPlugin ? CAP.registerPlugin(n) : null);
+if (NATIVE) {
+  const A = plug("App");
+  A?.addListener?.("appUrlOpen", async ({ url }) => {
+    if (!url || !url.startsWith(APP_CB)) return;
+    try { plug("Browser")?.close?.(); } catch(e) {}
+    const u = new URL(url.replace(APP_CB, "https://x/auth"));
+    const code = u.searchParams.get("code");
+    if (code) { const { error } = await sb.auth.exchangeCodeForSession(code); if (error) alert(error.message); }
+  });
+}
+async function oauth(provider){
+  if (!NATIVE) { const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin } }); fail(error); return; }
+  const { data, error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: APP_CB, skipBrowserRedirect: true } });
+  fail(error);
+  const Br = plug("Browser");
+  if (Br?.open) await Br.open({ url: data.url, presentationStyle: "popover" }); else location.href = data.url;
+}
+const sha256hex = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
 const SEL = "*, seller:profiles(id,name,verified,created_at,delivery)";
 let me = null, hooks = {}, msgChannel = null;
 
@@ -52,7 +77,7 @@ window.B = {
   label: "",
   tiles: true,
   vinPrice: C.VIN_PRICE || 100,
-  authMethods: C.AUTH || ["email"],
+  authMethods: IOS ? ["apple", ...(C.AUTH || ["email"]).filter(x => x !== "apple")] : (C.AUTH || ["email"]),
   canSignOut: true,
   payNote: C.PAY_NOTE || "",
   async init(h){
@@ -79,7 +104,7 @@ window.B = {
       : await sb.auth.verifyOtp({ phone: v, token: code, type: "sms" });
     fail(error);
   },
-  async google(){ const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin } }); fail(error); },
+  async google(){ await oauth("google"); },
   /* Google "Continue as …" (One Tap / account chooser): the ID token is exchanged for a session, no redirect, no password */
   async following(){
     const { data: { session } } = await sb.auth.getSession(); if (!session) return [];
@@ -113,7 +138,17 @@ window.B = {
     if (error || !data?.ok) throw new Error((data && (data.detail || data.error)) || error?.message || "Error");
     await sb.auth.signOut().catch(() => {});
   },
-  async apple(){ const { error } = await sb.auth.signInWithOAuth({ provider: "apple", options: { redirectTo: location.origin } }); fail(error); },
+  /* Sign in with Apple: native sheet on iPhone (Face ID), ID token exchanged with Supabase; nonce hashed for Apple, raw for Supabase */
+  async apple(){
+    const S = IOS ? plug("SignInWithApple") : null;
+    if (!S?.authorize) { await oauth("apple"); return; }
+    const raw = crypto.randomUUID() + crypto.randomUUID();
+    const r = await S.authorize({ clientId: "kg.jarnama.app", redirectURI: APP_CB, scopes: "email name", nonce: await sha256hex(raw) });
+    const token = r?.response?.identityToken; if (!token) throw new Error("Apple");
+    const { error } = await sb.auth.signInWithIdToken({ provider: "apple", token, nonce: raw }); fail(error);
+    const nm = [r.response.givenName, r.response.familyName].filter(Boolean).join(" ");
+    if (nm) await sb.auth.updateUser({ data: { full_name: nm } }).catch(() => {});
+  },
   async report(r){ if (!me) throw new Error("login"); const { error } = await sb.from("reports").insert(r); if (error && error.code === "23505") return; fail(error); },
   async blocks(){ if (!me) return []; const { data, error } = await sb.from("blocks").select("blocked_id"); fail(error); return (data || []).map(x => x.blocked_id); },
   async block(uid, on){
