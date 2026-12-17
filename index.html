@@ -344,6 +344,9 @@ body{padding-bottom:76px}.card.wide .wpr{font-size:18px}}
 .thb{background:none;border:1.5px solid #ffffff80;border-radius:99px;color:#fff;min-height:40px;min-width:40px;cursor:pointer;font-size:17px;padding:0 8px}
 .tag.demo{background:#ff9f1a;color:#1b1414}
 .plseg button{flex:1;font-size:16px;min-height:48px}.tag.np{background:#5b6170}
+.cat svg.cic{width:46px;height:46px;filter:drop-shadow(0 2px 3px #0002)}.cat.on svg.cic{outline:2px solid var(--sun);border-radius:50%}@media (max-width:760px){.cat svg.cic{width:40px;height:40px}}
+.sell .si svg,.sellhd .si svg{width:40px;height:40px;display:block}.sell .si{width:40px}
+.aibox{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:linear-gradient(135deg,light-dark(#fff4e6,#2a2218),light-dark(#ffe9f0,#2b1d24));border:1.5px solid light-dark(#ffd6a8,#5a3f22)}.aih{display:flex;align-items:center;gap:8px;font-size:17px}.aiic{font-size:22px}.aimic{min-height:52px;font-size:17px}.aimic.on{background:#111;animation:aipulse 1.2s infinite}@keyframes aipulse{50%{box-shadow:0 0 0 8px #e6394633}}.aiw{display:flex;gap:8px;align-items:stretch}.aiw textarea{flex:1;min-height:48px}.aibox.busy{opacity:.75}.aist{white-space:pre-line}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
@@ -413,6 +416,7 @@ body{padding-bottom:76px}.card.wide .wpr{font-size:18px}}
 <script src="uz.js"></script>
 <script src="supabase.js"></script><script src="config.js"></script><script src="search.js"></script>
 <script src="backend.js"></script>
+<script src="cicons.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

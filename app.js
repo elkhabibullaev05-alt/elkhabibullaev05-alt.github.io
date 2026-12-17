@@ -155,7 +155,7 @@ function fillStatic(){
   $("#l-ru").classList.toggle("on",lang==="ru"); $("#l-kg").classList.toggle("on",lang==="kg"); $("#l-uz").classList.toggle("on",lang==="uz");
   const c=$("#city").value; $("#city").innerHTML=`<option value="">${t("anyc")}</option>`+CITIES.map(x=>`<option>${x}</option>`).join(""); $("#city").value=c;
   const s=$("#sort").value||"new"; $("#sort").innerHTML=["new","cheap","dear"].map(k=>`<option value="${k}">${t(k)}</option>`).join(""); $("#sort").value=s;
-  $("#cats").innerHTML = CATS.concat("shops","vin","fav").map(k=>`<button class="cat${cat===k?" on":""}" data-c="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${k==="fav"?'<path d="M12 20s-7-4.6-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.4 12 20 12 20z"/>':ICON[k]}</svg>${k==="parts"?LL("Запчасти","Тетиктер"):k==="realty"?LL("Жильё","Үй-жай"):t(k)}</button>`).join("");
+  $("#cats").innerHTML = CATS.concat("shops","vin","fav").map(k=>`<button class="cat${cat===k?" on":""}" data-c="${k}">${window.CICO && CICO[k] ? CICO[k] : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${ICON[k] || ""}</svg>`}${k==="parts"?LL("Запчасти","Тетиктер"):k==="realty"?LL("Жильё","Үй-жай"):t(k)}</button>`).join("");
   const anyL = LL("Любая","Каалаган"); $("#cf-b").placeholder = anyL; $("#cf-m").placeholder = anyL;
   renderSub(); renderSmart(); renderGrid(); renderTops(); renderCarF(); renderAF();
 }
@@ -849,7 +849,7 @@ function postLayout(b, saved){
 const SELL = [["auto","car","🚗","Легковые","Жеңил унаалар"],["auto","truck","🚚","Грузовики и фургоны","Жүк ташуучулар жана фургондор"],["auto","special","🚜","Спецтехника","Атайын техника"],["auto","bus","🚌","Автобусы и микроавтобусы","Автобустар"],["auto","moto","🏍","Мото и квадро","Мото жана квадро"],["parts","","🔧","Запчасти","Тетиктер"],["realty","","🏠","Недвижимость","Кыймылсыз мүлк"],["jobs","","💼","Работа","Иш"],["services","","🛠","Услуги","Кызматтар"],["electronics","","📱","Электроника","Электроника"],["home","","🛋","Для дома","Үй үчүн"],["clothes","","👗","Одежда","Кийим"],["kids","","🧸","Детям","Балдарга"],["animals","","🐑","Животные","Жаныбарлар"]];
 function openSell(){
   if (needLogin(openSell)) return;
-  const b = openDlg(LL("Что вы продаёте?","Эмне сатасыз?"), `<div class="sell">${SELL.map((x,i)=>`<button type="button" data-s="${i}"><span class="si">${x[2]}</span><span class="grow">${esc(LL(x[3],x[4]))}</span><i>›</i></button>`).join("")}</div>`);
+  const b = openDlg(LL("Что вы продаёте?","Эмне сатасыз?"), `<div class="sell">${SELL.map((x,i)=>`<button type="button" data-s="${i}"><span class="si">${(window.CICO && CICO[x[1] || x[0]]) || x[2]}</span><span class="grow">${esc(LL(x[3],x[4]))}</span><i>›</i></button>`).join("")}</div>`);
   b.querySelector(".sell").onclick = e => { const x = e.target.closest("[data-s]"); if (!x) return; const s = SELL[+x.dataset.s]; openPost({cat: s[0], vt: s[1], ic: s[2], lab: LL(s[3], s[4])}); };
 }
 /* full-screen list with search, for brand / model on phones */
@@ -978,8 +978,64 @@ function openPost(pre){
     const vt = b.querySelector("#fa-vtype"), vl = pre.vt && (CARS.TYPES.find(x => x[0] === pre.vt) || [])[1];
     if (vt && vl) { vt.value = vl; vt.dispatchEvent(new Event("change")); }
     b.querySelector("#p-big").closest(".full").hidden = true; b.querySelector("#p-catw").hidden = true;
-    const hd = document.createElement("div"); hd.className = "full sellhd"; hd.innerHTML = `<span>${pre.ic}</span><b class="grow">${esc(pre.lab)}</b><button type="button" class="btn soft sm">${LL("Изменить","Өзгөртүү")}</button>`;
+    const hd = document.createElement("div"); hd.className = "full sellhd"; hd.innerHTML = `<span class="si">${(window.CICO && CICO[pre.vt || pre.cat]) || pre.ic}</span><b class="grow">${esc(pre.lab)}</b><button type="button" class="btn soft sm">${LL("Изменить","Өзгөртүү")}</button>`;
     hd.querySelector("button").onclick = openSell; b.querySelector("#pf").prepend(hd); }
+  /* AI helper: say or type what you sell — fields, description and hashtags fill themselves */
+  if (B.aiFill) {
+    const box = document.createElement("div"); box.className = "full aibox";
+    box.innerHTML = `<div class="aih"><span class="aiic">✨</span><b>${LL("AI-помощник","AI-жардамчы")}</b></div><span class="meta">${LL("Расскажите голосом или напишите, что продаёте — форму, описание и хэштеги заполним сами.","Эмне сатканыңызды үн менен айтыңыз же жазыңыз — форманы, сүрөттөмөнү жана хэштегдерди өзүбүз толтурабыз.")}</span>
+    <button type="button" class="btn red aimic">🎤 ${LL("Сказать голосом","Үн менен айтуу")}</button>
+    <div class="aiw"><textarea class="aitxt" rows="2" maxlength="1500" placeholder="${LL("Например: Cobalt 2018, 1.5 автомат, пробег 90 тыс, белый, 9000$, Ош","Мисалы: Cobalt 2018, 1.5 автомат, жүрүшү 90 миң, ак, 9000$, Ош")}"></textarea><button type="button" class="btn soft aigo">✨ ${LL("Заполнить","Толтуруу")}</button></div><small class="meta aist"></small>`;
+    const form = b.querySelector("#pf"), hd0 = form.querySelector(".sellhd"); if (hd0) hd0.after(box); else form.prepend(box);
+    const mic = box.querySelector(".aimic"), go = box.querySelector(".aigo"), txt = box.querySelector(".aitxt"), st = box.querySelector(".aist");
+    const toB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
+    const firstPhoto = async () => { if (typeof files === "undefined" || !files.length) return null;
+      try { const bmp = await createImageBitmap(files[0]); const k = Math.min(1, 768 / Math.max(bmp.width, bmp.height)); const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+        const bl = await new Promise(r => c.toBlob(r, "image/jpeg", .72)); return bl ? { mime: "image/jpeg", data: await toB64(bl) } : null; } catch(_) { return null; } };
+    const wav = (chunks, rate) => { const len = chunks.reduce((n, c) => n + c.length, 0), all = new Float32Array(len); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+      const ratio = rate / 16000, n = Math.floor(len / ratio), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (p, s) => { for (let i = 0; i < s.length; i++) v.setUint8(p + i, s.charCodeAt(i)); };
+      w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) { let s = 0, a0 = Math.floor(i * ratio), a1 = Math.max(a0 + 1, Math.floor((i + 1) * ratio)); for (let j = a0; j < a1; j++) s += all[j] || 0; s = Math.max(-1, Math.min(1, s / (a1 - a0))); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+      return { blob: new Blob([buf], { type: "audio/wav" }), secs: n / 16000 }; };
+    const fieldsFor = c => { const tk = c === "auto" ? vtk() : c === "parts" ? "car" : (b.querySelector("#fa-type")?.value || "");
+      return (FIELDS[c] || []).filter(f => !f[4] || f[4].includes(tk)).filter(f => !["paint","ppick","vin","cad","gen","list"].includes(f[2])).map(f => { const o = typeof f[3] === "function" ? f[3](tk) : f[3]; return { k: f[0], label: fl(f), type: f[2], ...(Array.isArray(o) ? { opts: o } : {}) }; }); };
+    const norm = s => String(s ?? "").trim().toLowerCase();
+    const setSel = (el, v) => { const w = norm(v); if (!w) return false; const os = [...el.options].filter(o => o.value); const o = os.find(o => norm(o.value) === w || norm(o.text) === w) || os.find(o => norm(o.value).includes(w) || w.includes(norm(o.value))); if (o) { el.value = o.value; return true; } return false; };
+    const apply = r => {
+      const sel = b.querySelector("#p-cat");
+      if (!pre && r.cat && r.cat !== sel.value && [...sel.options].some(o => o.value === r.cat)) { sel.value = r.cat; sel.dispatchEvent(new Event("change")); }
+      const at = r.attrs || {};
+      const vt = b.querySelector("#fa-vtype"); if (vt && at.vtype && !(pre && pre.vt) && setSel(vt, at.vtype)) vt.dispatchEvent(new Event("change"));
+      const ty = sel.value !== "auto" && b.querySelector("#fa-type"); if (ty && at.type && setSel(ty, at.type)) ty.dispatchEvent(new Event("change"));
+      for (const [k, v] of Object.entries(at)) { if (["vtype","type","gen"].includes(k) || v == null || v === "" || typeof v === "object") continue; const el = b.querySelector("#fa-" + CSS.escape(k)); if (!el) continue; if (el.tagName === "SELECT") setSel(el, v); else el.value = v; }
+      ["#fa-brand","#fa-model"].forEach(s => { const el = b.querySelector(s); if (el && el.value) el.dispatchEvent(new Event("blur")); });
+      if (at.gen) { const g = b.querySelector("#fa-gen"); if (g && setSel(g, at.gen)) g.dispatchEvent(new Event("change")); }
+      if (r.title) { const ti = b.querySelector("#p-title"); ti.value = r.title; ti.dataset.auto = ""; }
+      if (r.price) { b.querySelector("#p-price").value = r.price; const cu = b.querySelector("#p-cur"); if (cu) { cu.value = r.cur; cu.dispatchEvent(new Event("change")); } }
+      if (r.city) setSel(b.querySelector("#p-city"), r.city);
+      if (r.descr) b.querySelector("#p-desc").value = r.descr + (r.tags && r.tags.length ? "\n\n" + r.tags.map(x => "#" + x).join(" ") : "");
+    };
+    const aiErr = e => { const m = String(e && e.message || e); return /no_key/.test(m) ? LL("AI ещё не подключён — скоро заработает.","AI азырынча туташа элек — жакында иштейт.") : /limit/.test(m) ? LL("На сегодня лимит AI исчерпан, попробуйте завтра.","Бүгүнкү AI лимити бүттү, эртең аракет кылыңыз.") : /auth/.test(m) ? LL("Войдите в аккаунт.","Аккаунтка кириңиз.") : LL("Не получилось, попробуйте ещё раз или заполните вручную.","Болбой калды, дагы аракет кылыңыз же өзүңүз толтуруңуз."); };
+    const run = async extra => { st.textContent = "⏳ " + LL("AI думает…","AI ойлонууда…"); go.disabled = mic.disabled = true; box.classList.add("busy");
+      try { const c = b.querySelector("#p-cat").value; const r = await B.aiFill({ ...extra, image: await firstPhoto(), cat: c, vt: c === "auto" ? (b.querySelector("#fa-vtype")?.value || "") : "", lang, cities: CITIES, fields: fieldsFor(c) });
+        apply(r); st.textContent = (r.transcript ? "🗣 «" + r.transcript + "» · " : "") + "✓ " + LL("Заполнено — проверьте и поправьте, если нужно.","Толтурулду — текшерип, керек болсо оңдоңуз."); toast("✨ " + LL("Форма заполнена","Форма толтурулду"));
+      } catch(e) { st.textContent = "⚠ " + aiErr(e); }
+      go.disabled = mic.disabled = false; box.classList.remove("busy"); };
+    go.onclick = () => { const v = txt.value.trim(); if (v.length < 3) { txt.focus(); return; } run({ text: v }); };
+    let rec = null; const micTxt = mic.textContent;
+    const stopRec = async () => { if (!rec) return; const r = rec; rec = null; mic.classList.remove("on"); mic.textContent = micTxt; const out = r.stop(); if (out.secs < 1) { st.textContent = LL("Слишком коротко — нажмите и говорите.","Өтө кыска — басып, сүйлөңүз."); return; } run({ text: txt.value.trim(), audio: { mime: "audio/wav", data: await toB64(out.blob) } }); };
+    mic.onclick = async () => {
+      if (rec) return stopRec();
+      if (!navigator.mediaDevices?.getUserMedia) { st.textContent = LL("Телефон не даёт записать голос — напишите текстом ниже.","Телефон үн жаздырууга уруксат бербейт — төмөндө жазыңыз."); return; }
+      let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch(_) { st.textContent = LL("Разрешите доступ к микрофону в настройках телефона.","Телефондун жөндөөлөрүнөн микрофонго уруксат бериңиз."); return; }
+      const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), src = ac.createMediaStreamSource(stream), pr = ac.createScriptProcessor(4096, 1, 1), chunks = [];
+      pr.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); src.connect(pr); pr.connect(ac.destination);
+      const t0 = Date.now(), tm = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); mic.textContent = `⏹ ${LL("Готово","Даяр")} · ${s} ${LL("сек","сек")}`; if (s >= 45) stopRec(); }, 300);
+      rec = { stop: () => { clearInterval(tm); try { pr.disconnect(); src.disconnect(); } catch(_) {} stream.getTracks().forEach(t => t.stop()); const rate = ac.sampleRate; ac.close(); return wav(chunks, rate); } };
+      mic.classList.add("on"); st.textContent = "🔴 " + LL("Говорите: марка, год, состояние, цена, город… Потом нажмите «Готово».","Сүйлөңүз: марка, жыл, абалы, баасы, шаар… Анан «Даяр» басыңыз.");
+    };
+    const oc = onClose; onClose = () => { if (rec) { const r = rec; rec = null; try { r.stop(); } catch(_) {} } if (oc) oc(); };
+  }
   b.querySelector("#p-title").oninput = e => { e.target.dataset.auto = ""; if (b.querySelector("#p-cat").value!=="parts") return; const d = PARTS.detect(e.target.value), pt=b.querySelector("#fa-part"), zn=b.querySelector("#fa-zone"), br=b.querySelector("#fa-brand");
     if (d.part && (!pt.value || pt.dataset.auto)) { pt.value=d.part; pt.dataset.auto=1; } if (d.zone && (!zn.value || zn.dataset.auto)) { zn.value=d.zone; zn.dataset.auto=1; }
     const bm = CARS.brands("car").find(x=>x!=="Другая" && PARTS.norm(e.target.value).includes(PARTS.norm(x))); if (bm && (!br.value || br.dataset.auto)) { br.value=bm; br.dataset.auto=1; } };

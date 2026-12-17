@@ -259,6 +259,7 @@ window.B = {
   async feeds(){ if (!me) return []; const { data, error } = await sb.from("feeds").select("*").order("created_at"); fail(error); return data; },
   async addFeed(f){ if (!me) throw new Error("Войдите в аккаунт"); const { data, error } = await sb.from("feeds").insert(f).select().single(); fail(error); return data; },
   async removeFeed(id){ const { error } = await sb.from("feeds").delete().eq("id", id); fail(error); },
+  async aiFill(body){ const { data, error } = await sb.functions.invoke("ai-fill", { body }); if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch(_) {} throw new Error(m); } if (!data || !data.ok) throw new Error((data && data.error) || "ai"); return data; },
   async runFeed(id){ const { data, error } = await sb.functions.invoke("feed-sync", { body: { feed_id: id } }); fail(error); if (data && data.ok === false) throw new Error(data.error); return data; },
   async createMany(rows){
     if (!me) throw new Error("Войдите в аккаунт");
