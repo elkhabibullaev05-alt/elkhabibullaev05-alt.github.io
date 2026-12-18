@@ -1016,7 +1016,16 @@ function openPost(pre){
       if (r.descr) b.querySelector("#p-desc").value = r.descr + (r.tags && r.tags.length ? "\n\n" + r.tags.map(x => "#" + x).join(" ") : "");
     };
     const aiErr = e => { const m = String(e && e.message || e); return /no_key/.test(m) ? LL("AI ещё не подключён — скоро заработает.","AI азырынча туташа элек — жакында иштейт.") : /limit/.test(m) ? LL("На сегодня лимит AI исчерпан, попробуйте завтра.","Бүгүнкү AI лимити бүттү, эртең аракет кылыңыз.") : /auth/.test(m) ? LL("Войдите в аккаунт.","Аккаунтка кириңиз.") : LL("Не получилось, попробуйте ещё раз или заполните вручную.","Болбой калды, дагы аракет кылыңыз же өзүңүз толтуруңуз."); };
-    const run = async extra => { st.textContent = "⏳ " + LL("AI думает…","AI ойлонууда…"); go.disabled = mic.disabled = true; box.classList.add("busy");
+    const run = async extra => {
+      if (go.disabled) return;
+      const consent = lang === "uz"
+        ? "AI yordamchisi e’lon matni, birinchi surat va yozilgan ovozni qayta ishlash uchun Google Gemini xizmatiga yuborishi mumkin. Rozimisiz? Bekor qilsangiz, e’lonni qo‘lda to‘ldirishingiz mumkin."
+        : LL(
+          "ИИ-помощник может отправить текст объявления, первую фотографию и записанный голос в Google Gemini для обработки. Вы согласны? Если отмените, объявление можно заполнить вручную.",
+          "AI жардамчысы жарыянын текстин, биринчи сүрөтүн жана жазылган үндү иштетүү үчүн Google Gemini кызматына жөнөтүшү мүмкүн. Макулсузбу? Баш тартсаңыз, жарыяны кол менен толтура аласыз."
+        );
+      if (!window.confirm(consent)) return;
+      st.textContent = "⏳ " + LL("AI думает…","AI ойлонууда…"); go.disabled = mic.disabled = true; box.classList.add("busy");
       try { const c = b.querySelector("#p-cat").value; const r = await B.aiFill({ ...extra, image: await firstPhoto(), cat: c, vt: c === "auto" ? (b.querySelector("#fa-vtype")?.value || "") : "", lang, cities: CITIES, fields: fieldsFor(c) });
         apply(r); st.textContent = (r.transcript ? "🗣 «" + r.transcript + "» · " : "") + "✓ " + LL("Заполнено — проверьте и поправьте, если нужно.","Толтурулду — текшерип, керек болсо оңдоңуз."); toast("✨ " + LL("Форма заполнена","Форма толтурулду"));
       } catch(e) { st.textContent = "⚠ " + aiErr(e); }
