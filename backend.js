@@ -73,6 +73,40 @@ function listenMessages(){
   }).subscribe();
 }
 
+/* Split explicit vehicle years and cities before multilingual text expansion. */
+const vehicleNames = new Set();
+for (const brands of Object.values(window.CARS?.DB || {})) {
+  for (const [brand, models] of Object.entries(brands)) {
+    for (const name of [brand, ...models]) {
+      if (name.length >= 3 && /[a-zа-я]/i.test(name)) vehicleNames.add(name.toLowerCase());
+    }
+  }
+}
+function vehicleQuery(f) {
+  if (!f.q || f.exp || !["all","auto"].includes(f.cat)) return f;
+  const words = f.q.toLowerCase().split(/[\s,]+/).filter(Boolean);
+  const years = words.filter(w => /^(19|20)\d{2}$/.test(w) && +w <= new Date().getFullYear()+1);
+  if (years.length !== 1 || words.some(w => /^(сом|som|kgs|usd|доллар|\$)$/.test(w))) return f;
+  const year = years[0];
+  const cities = ["Бишкек","Ош","Джалал-Абад","Каракол","Токмок","Кара-Балта","Нарын","Талас","Баткен","Чолпон-Ата","Кант","Узген","Балыкчы","Кызыл-Кия"];
+  const latin = "bishkek osh jalal-abad karakol tokmok kara-balta naryn talas batken cholpon-ata kant uzgen balykchy kyzyl-kiya".split(" ");
+  let city;
+  const rest = [];
+  for (const w of words) {
+    if (w === year || ["год","года","жыл","yil"].includes(w)) continue;
+    const place = cities.find((c,i) => c.toLowerCase() === w || latin[i] === w)
+      || (w === "бишкеке" ? "Бишкек" : w === "оше" ? "Ош" : "");
+    if (place) {
+      if (city && city !== place) return f;
+      city = place;
+      if (rest[rest.length-1] === "в") rest.pop();
+    } else rest.push(w);
+  }
+  if (f.cat === "all" && !rest.some(w => [w,...(window.QX?.variants(w)||[])].some(v => vehicleNames.has(v)))) return f;
+  if (f.af?.year || f.af?.["year:min"] || f.af?.["year:max"]) return f;
+  return {...f, cat:"auto", af:{...f.af, year}, city:f.city || city, q:rest.join(" ")};
+}
+
 window.B = {
   label: "",
   tiles: true,
@@ -184,6 +218,7 @@ window.B = {
     const { data, error } = await q.order("created_at", { ascending: false }).limit(6); fail(error); return data.map(norm);
   },
   async feed(f, offset){
+    f = vehicleQuery(f);
     let q = sb.from("listings").select(SEL, { count: "exact" }).eq("status", "active");
     if (f.cat === "fav") q = q.in("id", f.favs.filter(x => /^[0-9a-f-]{36}$/.test(x)).concat("00000000-0000-0000-0000-000000000000"));
     else if (f.cat !== "all") q = q.eq("cat", f.cat);
