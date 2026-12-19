@@ -126,6 +126,10 @@ window.B = {
   async me(){ me = await loadMe(); hooks.user && hooks.user(me); return me; },
 
   /* auth */
+  async loginWithPassword(email, password) {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    fail(error);
+  },
   async sendCode(kind, v){
     const { error } = kind === "email"
       ? await sb.auth.signInWithOtp({ email: v, options: { emailRedirectTo: location.origin } })

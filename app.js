@@ -1016,7 +1016,10 @@ function openPost(pre){
       if (r.descr) b.querySelector("#p-desc").value = r.descr + (r.tags && r.tags.length ? "\n\n" + r.tags.map(x => "#" + x).join(" ") : "");
     };
     const aiErr = e => { const m = String(e && e.message || e); return /no_key/.test(m) ? LL("AI ещё не подключён — скоро заработает.","AI азырынча туташа элек — жакында иштейт.") : /limit/.test(m) ? LL("На сегодня лимит AI исчерпан, попробуйте завтра.","Бүгүнкү AI лимити бүттү, эртең аракет кылыңыз.") : /auth/.test(m) ? LL("Войдите в аккаунт.","Аккаунтка кириңиз.") : LL("Не получилось, попробуйте ещё раз или заполните вручную.","Болбой калды, дагы аракет кылыңыз же өзүңүз толтуруңуз."); };
-    const run = async extra => { st.textContent = "⏳ " + LL("AI думает…","AI ойлонууда…"); go.disabled = mic.disabled = true; box.classList.add("busy");
+    const run = async extra => {
+      const permission = lang === "uz" ? "E’lonni to‘ldirish uchun matn, tanlangan birinchi surat va ovozli yozuv (mavjud bo‘lsa) Supabase orqali Google Gemini xizmatiga yuborilsinmi? Bekor qilib, qo‘lda to‘ldirishingiz mumkin." : LL("Отправить текст, первую выбранную фотографию и голосовую запись (если они есть) через Supabase в Google Gemini для заполнения объявления? Можно отменить и заполнить вручную.","Жарыяны толтуруу үчүн текстти, тандалган биринчи сүрөттү жана үн жазуусун (эгер болсо) Supabase аркылуу Google Gemini кызматына жөнөтөсүзбү? Баш тартып, кол менен толтурсаңыз болот.");
+      if (!window.confirm(permission)) { st.textContent = ""; return; }
+      st.textContent = "⏳ " + LL("AI думает…","AI ойлонууда…"); go.disabled = mic.disabled = true; box.classList.add("busy");
       try { const c = b.querySelector("#p-cat").value; const r = await B.aiFill({ ...extra, image: await firstPhoto(), cat: c, vt: c === "auto" ? (b.querySelector("#fa-vtype")?.value || "") : "", lang, cities: CITIES, fields: fieldsFor(c) });
         apply(r); st.textContent = (r.transcript ? "🗣 «" + r.transcript + "» · " : "") + "✓ " + LL("Заполнено — проверьте и поправьте, если нужно.","Толтурулду — текшерип, керек болсо оңдоңуз."); toast("✨ " + LL("Форма заполнена","Форма толтурулду"));
       } catch(e) { st.textContent = "⚠ " + aiErr(e); }
@@ -1476,6 +1479,31 @@ function openAuth(){
   const note = B.authMethods.includes("apple") ? LL("Войдите через Apple или Google — без пароля. Можно и по почте.","Apple же Google аркылуу кириңиз — сырсөзсүз. Почта менен да болот.") : LL("Войдите через Google (Gmail) — без пароля. Можно и по почте.","Google (Gmail) аркылуу кириңиз — сырсөзсүз. Почта менен да болот.");
   const b = openDlg(t("signin"), `<p class="meta" style="text-align:center;margin:0 0 10px">${note}</p>${B.authMethods.includes("apple")?`<button class="btn apple" id="au-a" style="width:100%;margin-bottom:8px"> ${LL("Войти через Apple","Apple аркылуу кирүү")}</button>`:""}${B.authMethods.includes("google")?`<button class="btn soft" id="au-g" style="width:100%">${t("google")}</button><p class="meta" style="text-align:center">${LL("или по почте","же почта аркылуу")}</p>`:""}<div class="tabs2"${other.length < 2 ? ' style="display:none"' : ""}>${other.map(m=>`<button class="chip${m===kind?" on":""}" data-k="${m}">${t(m)}</button>`).join("")}</div><form class="form" id="auf"><label class="full"><span id="au-l">${t(kind)}</span><input id="au-v" required></label><label class="full hide" id="au-cl"><span>${t("code")}</span><input id="au-c" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label><div class="full err" id="au-e"></div><div class="full"><button class="btn red" id="au-go">${t("getcode")}</button></div></form>`);
   let step = 1;
+  const pass = document.createElement("input");
+  pass.type = "password"; pass.autocomplete = "current-password"; pass.disabled = true;
+  if (B.loginWithPassword && B.authMethods.includes("email")) {
+    const label = document.createElement("label");
+    label.className = "full hide";
+    label.textContent = lang === "uz" ? "Parol" : LL("Пароль", "Сырсөз");
+    label.append(pass);
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "btn soft full";
+    const title = lang === "uz" ? "Parol bilan kirish" : LL("Войти по паролю","Сырсөз менен кирүү");
+    toggle.textContent = title;
+    b.querySelector("#au-e").before(label);
+    b.querySelector("#auf").append(toggle);
+    toggle.onclick = () => {
+      const enable = pass.disabled;
+      setKind("email");
+      pass.value = ""; pass.disabled = !enable; pass.required = enable;
+      label.classList.toggle("hide", !enable);
+      b.querySelector("#au-c").value = "";
+      b.querySelector("#au-e").textContent = "";
+      toggle.textContent = enable ? (lang === "uz" ? "Kod bilan kirish" : LL("Войти по коду","Код менен кирүү")) : title;
+      b.querySelector("#au-go").textContent = enable ? t("confirm") : t("getcode");
+      (b.querySelector("#au-v").value ? pass : b.querySelector("#au-v")).focus();
+    };
+  }
   const setKind = k => { kind = k; step = 1; b.querySelector("#au-l").textContent = t(k); const v=b.querySelector("#au-v"); v.type = k==="email"?"email":"tel"; v.placeholder = k==="email"?"name@mail.com":"+996 555 123 456"; b.querySelector("#au-cl").classList.add("hide"); b.querySelector("#au-go").textContent = t("getcode"); b.querySelectorAll("[data-k]").forEach(y=>y.classList.toggle("on",y.dataset.k===k)); };
   setKind(kind);
   b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>setKind(x.dataset.k));
@@ -1488,7 +1516,10 @@ function openAuth(){
     e.preventDefault(); const go=b.querySelector("#au-go"), er=b.querySelector("#au-e"), v=b.querySelector("#au-v").value.trim().replace(/\s+/g, kind==="phone"?"":" ");
     go.disabled = true; er.textContent = "";
     try {
-      if (step === 1) { await B.sendCode(kind, v); step = 2; b.querySelector("#au-cl").classList.remove("hide"); go.textContent = t("confirm"); toast(t("codesent")); b.querySelector("#au-c").focus(); }
+      if (!pass.disabled && kind === "email") {
+        await B.loginWithPassword(v, pass.value);
+        pass.value = ""; done();
+      } else if (step === 1) { await B.sendCode(kind, v); step = 2; b.querySelector("#au-cl").classList.remove("hide"); go.textContent = t("confirm"); toast(t("codesent")); b.querySelector("#au-c").focus(); }
       else { await B.verifyCode(kind, v, b.querySelector("#au-c").value.trim()); done(); }
     } catch(x) { er.textContent = x?.message || "Error"; }
     go.disabled = false;
