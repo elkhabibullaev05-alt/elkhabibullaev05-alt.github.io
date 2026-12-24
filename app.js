@@ -84,7 +84,7 @@ const L = {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls = {get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let lang = ls.get("jl","ru"), cat = "all", sub = "", favs = new Set(ls.get("jf",[])), me = null, feed = [], offset = 0, seq = 0, onClose = null;
+let lang = ls.get("jl","ru"), cat = "auto", sub = "", favs = new Set(ls.get("jf",[])), me = null, feed = [], offset = 0, seq = 0, onClose = null;
 const UZT = () => window.UZ || {t:{}, ll:{}};
 const t0 = k => (lang==="uz" ? UZT().t[k] : L[lang]?.[k]) ?? L.ru[k] ?? k;
 const t = k => k === "rate" ? String(t0(k)).replace("87", String(Math.round(RATE * 100) / 100)) : t0(k);
@@ -147,6 +147,27 @@ const line0 = a => a.cat==="auto" ? [a.attrs?.kind, a.attrs?.year, a.attrs?.hour
 const line = a => { const s = line0(a); return lang==="uz" ? String(s).split(" · ").map(x => ot(x)).join(" · ") : s; };
 
 /* ---------- main render ---------- */
+function syncBrowse(){
+  document.body.dataset.category = cat;
+  $("#jn-tools").textContent = (lang==="uz" ? "Xizmatlar" : LL("Сервисы","Кызматтар")) + (document.body.classList.contains("jn-open") ? " −" : " +");
+  $("#cats").querySelectorAll("[data-c]").forEach(b => b.setAttribute("aria-pressed",String(b.dataset.c===cat)));
+  $("#q").placeholder = cat==="auto" ? (lang==="uz" ? "Marka yoki model" : LL("Марка или модель","Марка же модель")) : t("q");
+}
+function showTools(open){
+  document.body.classList.toggle("jn-open",open);
+  $("#jn-panel").hidden = !open;
+  $("#jn-tools").setAttribute("aria-expanded",String(open));
+  syncBrowse();
+}
+$("#jn-tools").onclick = () => showTools($("#jn-panel").hidden);
+$("#jn-vip").onclick = () => {
+  const note = lang==="uz" ? "Ilovada pullik xizmatlar hozircha o‘chirilgan." : LL("Платные услуги в приложении пока отключены.","Тиркемеде акы төлөнүүчү кызматтар азырынча өчүк.");
+  const rows = PLANS.map(([key,days,price]) => {
+    const label = lang==="uz" ? (key==="vip7"?"VIP":"TOP")+" · "+days+" kun" : t(key);
+    return '<div class="jn-rate"><span>'+esc(label)+'</span><strong>'+fmt(price)+' '+esc(t("som"))+'</strong></div>';
+  }).join("");
+  openDlg("VIP · TOP", rows + (B.free ? '<p class="meta">'+esc(note)+'</p>' : ""));
+};
 function fillStatic(){
   document.documentElement.lang = lang==="kg"?"ky":lang==="uz"?"uz":"ru";
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
@@ -155,9 +176,9 @@ function fillStatic(){
   $("#l-ru").classList.toggle("on",lang==="ru"); $("#l-kg").classList.toggle("on",lang==="kg"); $("#l-uz").classList.toggle("on",lang==="uz");
   const c=$("#city").value; $("#city").innerHTML=`<option value="">${t("anyc")}</option>`+CITIES.map(x=>`<option>${x}</option>`).join(""); $("#city").value=c;
   const s=$("#sort").value||"new"; $("#sort").innerHTML=["new","cheap","dear"].map(k=>`<option value="${k}">${t(k)}</option>`).join(""); $("#sort").value=s;
-  $("#cats").innerHTML = CATS.concat("shops","vin","fav").map(k=>`<button class="cat${cat===k?" on":""}" data-c="${k}">${window.CICO && CICO[k] ? CICO[k] : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${ICON[k] || ""}</svg>`}${k==="parts"?LL("Запчасти","Тетиктер"):k==="realty"?LL("Жильё","Үй-жай"):t(k)}</button>`).join("");
+  $("#cats").innerHTML = ["auto","realty","all",...CATS.filter(k=>!["auto","realty","all"].includes(k)),"shops","vin","fav"].map(k=>`<button class="cat${cat===k?" on":""}" data-c="${k}">${window.CICO && CICO[k] ? CICO[k] : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${ICON[k] || ""}</svg>`}${k==="parts"?LL("Запчасти","Тетиктер"):k==="realty"?LL("Жильё","Үй-жай"):t(k)}</button>`).join("");
   const anyL = LL("Любая","Каалаган"); $("#cf-b").placeholder = anyL; $("#cf-m").placeholder = anyL;
-  renderSub(); renderSmart(); renderGrid(); renderTops(); renderCarF(); renderAF();
+  syncBrowse(); renderSub(); renderSmart(); renderGrid(); renderTops(); renderCarF(); renderAF();
 }
 function renderSub(){
   let chips = [];
@@ -174,7 +195,6 @@ const perMonth = (som, months = 48, rate = 12, down = 0) => { const p = som * (1
 const wideHtml = a => { const n = Math.min(10, Math.max(1, (a.photos || []).length)), fv = favs.has(a.id);
   return `<div class="card wide${a.top?" top":""}" role="button" tabindex="0" data-id="${esc(a.id)}"><div class="ph"><div class="wph">${Array.from({length: n}, (_, i) => `<div class="wsl">${pic(a, i)}</div>`).join("")}</div>${a.attrs?.demo?`<span class="tag demo">🧪 ${LL("Пример · тест","Үлгү · тест")}</span>`:""}${a.attrs?.spin?.length?`<span class="tag vid">🔄 360°</span>`:a.video?`<span class="tag vid">▶ ${LL("Видео","Видео")}</span>`:""}${a.attrs?.reg==="new"?`<span class="tag nw">${LL("Новая","Жаңы")}</span>`:""}${["off","import"].includes(a.attrs?.reg)?`<span class="tag nw np">${LL("Без номера","Номерсиз")}</span>`:""}${a.top?`<span class="tag t">${a.plan==="vip7"?"VIP":"TOP"}</span>`:""}${n > 1 ? `<span class="wcount">1/${n}</span>` : ""}<button class="fav${fv?" on":""}" data-f="${esc(a.id)}" aria-label="${t("fav")}"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="${fv?"currentColor":"none"}" stroke="currentColor" stroke-width="2"/></svg></button></div>
   <div class="cb"><div class="wpr">${+a.price ? `<span class="pill">${fmt(somOf(a))} ${t("som")}</span><span>$${fmt(usdOf(a))}</span>` : `<span>${t("deal")}</span>`}</div>
-  ${+a.price && somOf(a) >= 150000 ? `<div class="wcr" title="${esc(LL("Примерно: 48 месяцев, без первого взноса, ~12% в год","Болжол менен: 48 ай, алгачкы төлөмсүз, жылына ~12%"))}"><span class="pill g">≈ ${fmt(perMonth(somOf(a)))} ${t("som")}</span> <span class="meta">${t("permo")}</span></div>` : ""}
   <div class="wt">${esc(a.title)}</div><div class="meta">${esc(line(a))}</div><div class="meta">${esc(a.city)}${distTxt(a)}</div><div class="meta rft"><span>↑ ${when(a.created_at)}</span><span>👁 ${fmt(a.views || 0)}</span></div></div></div>`; };
 let lastTotal = 0;
 function renderAutoHead(){ const on = cat === "auto"; $("#autohead").classList.toggle("hide", !on); $("#ah-new").classList.toggle("hide", !on); if (on) $("#ah-n").textContent = fmt(lastTotal) + " " + (lang === "ru" ? ruPlural(lastTotal, "предложение", "предложения", "предложений") : t("offers")); }
@@ -234,7 +254,6 @@ const rcardHtml = a => { const at = a.attrs || {}, fv = favs.has(a.id), sale = !
   return `<div class="card rc${a.top?" top":""}" role="button" tabindex="0" data-id="${esc(a.id)}"><div class="ph">${pic(a)}${mBadge(a)}${a.attrs?.demo?`<span class="tag demo">🧪 ${LL("Пример · тест","Үлгү · тест")}</span>`:""}${a.attrs?.spin?.length || a.attrs?.pano?.length ? `<span class="tag vid r3">🌐 360°</span>` : ""}${a.top?`<span class="tag t">${a.plan==="vip7"?"VIP":"TOP"}</span>`:""}<button class="fav${fv?" on":""}" data-f="${esc(a.id)}" aria-label="${t("fav")}"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="${fv?"currentColor":"none"}" stroke="currentColor" stroke-width="2"/></svg></button></div>
   <div class="cb"><div class="rpr">${som ? `${fmt(som)} ${t("som")}${rentish(a) || !sale ? `<small> ${at.deal === "Аренда посуточно" ? LL("/сутки","/сутка") : t("permo")}</small>` : ""}` : t("deal")}</div>
   ${a.cur === "USD" && som ? `<div class="meta">$${fmt(a.price)}</div>` : ""}
-  ${sale && som >= 300000 && at.type !== "Участок" ? `<div class="wcr" title="${esc(LL("Примерно: ипотека 10 лет, без взноса, ~12% в год","Болжол менен: ипотека 10 жыл, алгачкы төлөмсүз, жылына ~12%"))}"><span class="pill g">${fmt(perMonth(som, 120, 12))} ${t("som")}</span> <span class="meta">${t("permo")}</span></div>` : ""}
   <div class="rln">${esc(rLine(a))}</div>${at.owner ? `<div class="rown">${esc(ot(at.owner))}${a.seller?.verified ? " <span class='ok'>✓</span>" : ""}</div>` : ""}
   ${at.cad ? `<span class="chip static rcad">✓ ${LL("Кадастр","Кадастр")}</span>` : ""}
   <div class="meta">${esc(a.city)}${at.address ? ", " + esc(at.address) : ""}${distTxt(a)}</div>
@@ -1527,7 +1546,7 @@ function openAuth(){
 }
 
 /* ---------- events ---------- */
-$("#cats").onclick = e => { const b=e.target.closest("[data-c]"); if(!b) return; if (b.dataset.c==="shops") { openShops(); return; } if (b.dataset.c==="vin") { openVin(); return; } cat=b.dataset.c; sub=""; $("#cats").querySelectorAll(".cat").forEach(x=>x.classList.toggle("on",x===b)); af = {}; afOpen = false; renderSub(); renderCarF(); renderAF(); reload(); };
+$("#cats").onclick = e => { const b=e.target.closest("[data-c]"); if(!b) return; if (b.dataset.c==="shops") { openShops(); return; } if (b.dataset.c==="vin") { openVin(); return; } cat=b.dataset.c; sub=""; showTools(false); $(".filters").classList.remove("fopen"); fsync(); $("#cats").querySelectorAll(".cat").forEach(x=>x.classList.toggle("on",x===b)); af = {}; afOpen = false; renderSub(); renderCarF(); renderAF(); reload(); };
 $("#sub").onclick = e => { const b=e.target.closest("[data-s]"); if(!b) return; sub = sub===b.dataset.s?"":b.dataset.s; renderSub(); reload(); };
 const onCards = e => {
   const f = e.target.closest("[data-f]");
@@ -1535,7 +1554,7 @@ const onCards = e => {
   const c = e.target.closest("[data-id]"); if (c) openAd(c.dataset.id);
 };
 ["#grid","#tops","#dlg-b"].forEach(s=>{ $(s).addEventListener("click", onCards); $(s).addEventListener("keydown", e=>{ if(e.key==="Enter"&&e.target.dataset?.id) openAd(e.target.dataset.id); }); });
-$("#sf").onsubmit = e => { e.preventDefault(); if (cat === "fav") { const a = $('#cats [data-c="all"]'); cat = "all"; sub = ""; $("#cats").querySelectorAll(".cat").forEach(x => x.classList.toggle("on", x === a)); renderSub(); renderCarF(); renderAF(); } reload(); }; /* a search from Favourites looks everywhere */
+$("#sf").onsubmit = e => { e.preventDefault(); if (cat === "fav") { const a = $('#cats [data-c="all"]'); cat = "all"; sub = ""; syncBrowse(); $("#cats").querySelectorAll(".cat").forEach(x => x.classList.toggle("on", x === a)); renderSub(); renderCarF(); renderAF(); } reload(); }; /* a search from Favourites looks everywhere */
 $("#smart").addEventListener("click", e => {
   const r = e.target.closest("[data-rq]"); if (r) { $("#q").value = r.dataset.rq; reload(); return; }
   const z = e.target.closest("[data-z]"); if (z) { if (cat!=="parts") { cat="parts"; fillStatic(); } $("#q").value=""; sub = sub===z.dataset.z?"":z.dataset.z; renderSub(); reload(); }
@@ -1559,7 +1578,8 @@ $("#b-near").onclick = () => {
     setView("map"); reload();
   }, () => { b.disabled = false; toast(t("nogeo")); }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
 };
-$("#home").onclick = e => { e.preventDefault(); cat="all"; sub=""; $("#q").value=""; fillStatic(); reload(); };
+$("#home").onclick = e => { e.preventDefault(); cat="auto"; sub=""; af={}; afOpen=false; $("#q").value=""; $("#city").value=""; $("#pmin").value=""; $("#pmax").value=""; $("#sort").value="new";
+  myLL=null; $("#b-near").classList.remove("on"); setView("list"); showTools(false); $(".filters").classList.remove("fopen"); fsync(); feed=[]; lastTotal=0; fillStatic(); $("#cats").scrollLeft=0; reload(); };
 function relang(){ try { $("#count").textContent = `${t("found")}: ${lastTotal}`; renderGrid(); homeExtras(); } catch(e) {} }
 const fsb = document.createElement("button"); fsb.type = "button"; fsb.className = "btn red fshow"; fsb.hidden = true; document.body.appendChild(fsb);
 const fsync = () => { const fo = document.querySelector(".filters"); fsb.hidden = !(fo && fo.classList.contains("fopen")); fsb.textContent = `${LL("Показать","Көрсөтүү")}: ${fmt(lastTotal || 0)}`; };
@@ -1795,7 +1815,7 @@ $("#rhead").addEventListener("click", e => { const x = e.target.closest("[data-r
   const [k, v] = x.dataset.rt.split(/:(.*)/s);
   if (k === "sub") { sub = sub === v ? "" : v; renderSub(); } else { if (af.type === v) delete af.type; else af.type = v; renderAF(); }
   renderRHead(); reload(); });
-$("#ah-mm").onclick = () => { const i = $("#cf-b"); i.scrollIntoView({behavior: "smooth", block: "center"}); setTimeout(() => i.focus(), 300); };
+$("#ah-mm").onclick = () => { $(".filters").classList.add("fopen"); fsync(); const i = $("#cf-b"); i.scrollIntoView({behavior: "smooth", block: "center"}); setTimeout(() => i.focus(), 300); };
 $("#autohead").addEventListener("click", e => { const x = e.target.closest("[data-ah]"); if (!x) return; ({pick: openPick, vin: openVin, credit: () => openCredit(), fx: openFx, near: () => $("#b-near").click()})[x.dataset.ah](); });
 $("#tabbar").onclick = e => { const x = e.target.closest("[data-tb]"); if (!x) return; const k = x.dataset.tb;
   if (k === "home") { $("#home").click(); scrollTo({top: 0, behavior: "smooth"}); }

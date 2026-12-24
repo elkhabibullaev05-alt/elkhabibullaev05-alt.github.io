@@ -417,6 +417,42 @@ dialog{border-radius:22px}
 }
 @media(max-width:360px){header>.wrap,main.wrap{padding-left:12px;padding-right:12px}header .logo{font-size:20px}header .logo::before{width:28px;height:28px;flex-basis:28px}header .lang button{font-size:11px;padding:5px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}#grid .price{font-size:13px}}
 
+
+header #cats{display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x proximity;padding:2px 0 4px;scrollbar-width:none}
+header #cats .cat{flex:0 0 auto;min-width:86px;max-width:126px;scroll-snap-align:start;min-height:70px;padding:6px 10px;line-height:1.25}
+header #cats .on{background:#174c43;color:white;border-color:transparent}
+.jn-actions{display:flex;gap:8px}
+.jn-actions button{min-height:44px;border:1px solid var(--line);font:600 13px Inter,system-ui;color:var(--ink);background:var(--card);border-radius:13px;padding:6px 13px;cursor:pointer}
+#jn-hero-post{background:#ae203c;color:white;flex:1;border:none}
+#jn-vip{color:#654000;background:#fff0c8;border-color:#edd49a;letter-spacing:1px}
+#jn-tools[aria-expanded=true]{background:#174c43;color:white}
+#jn-panel[hidden],body:not(.jn-open) :is(#autohead,#rhead) .tiles,body:not(.jn-open) #rhead .rsec,footer [data-t=rate]{display:none}
+body:is([data-category=auto],[data-category=realty]) #b-fx,body[data-category=auto] #b-pick{display:none}
+#autohead{padding-top:8px}
+#grid .wide{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+#grid .wide .ph{aspect-ratio:16/10;border-radius:0}
+#grid .wide .cb{padding:12px 14px}
+#grid .wide .wt{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+#grid .wide .wpr{flex-wrap:wrap}
+#grid .wide .wpr .pill{background:#deefe8;color:#16483d}
+#grid .card .fav{min-width:44px;min-height:44px}
+#grid .card:focus-visible,.jn-actions button:focus-visible{outline:3px solid #398d80;outline-offset:2px}
+.jn-rate{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}
+.jn-rate strong{white-space:nowrap}
+#jn-panel .tools:empty{display:none}
+@media(max-width:700px){
+ .filters:not(.fopen) #carf{display:none}
+ .filters>.f:first-child{flex:1 1 40%;min-width:0}
+ .filters #f-tog{flex:1 1 40%}
+ .filters:not(.fopen) #b-near{display:none}
+ .filters #sub:empty{display:none}
+ #autohead .mmbtn{min-height:46px;padding:8px 12px}
+ #ah-new{margin:12px 0 2px;font-size:18px}
+ .bar{flex-wrap:wrap;gap:6px}
+ .jn-actions button{padding-inline:10px}
+ #grid.feedw{gap:16px}
+}
+@media(min-width:701px){#jn-hero-post{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
@@ -433,9 +469,13 @@ dialog{border-radius:22px}
 <button class="btn post" id="b-post" data-t="post">+ Подать объявление</button>
 </div>
 <form class="search" id="sf"><input id="q" type="search" autocomplete="off" placeholder="Toyota Camry, 2-комнатная в Бишкеке…" aria-label="Поиск"><button class="btn red" data-t="find">Найти</button></form>
-<section class="jn-hero" aria-label="Jarnama"><h1 data-t="h1">Всё для жизни в Кыргызстане: машины, квартиры, работа</h1><button class="btn" type="button" id="jn-hero-post" data-t="post">+ Подать объявление</button></section>
-<div class="tools"><button class="chip tool" id="b-fx" type="button">💱 <span data-t="fxb">Курс валют</span></button><button class="chip tool" id="b-pick" type="button">🚗 <span data-t="pickb">Подбор авто</span></button></div>
 <div class="cats" id="cats"></div>
+<div class="jn-actions">
+<button type="button" id="jn-hero-post" data-t="post"></button>
+<button type="button" id="jn-vip">VIP</button>
+<button type="button" id="jn-tools" aria-expanded="false" aria-controls="jn-panel"></button>
+</div>
+<div id="jn-panel" hidden><div class="tools"><button class="chip tool" id="b-fx" type="button" data-t="fxb"></button><button class="chip tool" id="b-pick" type="button" data-t="pickb"></button></div></div>
 </div>
 </header>
 <main class="wrap">
@@ -487,7 +527,7 @@ dialog{border-radius:22px}
 <script src="supabase.js"></script><script src="config.js"></script><script src="search.js"></script>
 <script src="backend.js?v=store1219"></script>
 <script src="cicons.js"></script>
-<script src="app.js?v=store1219"></script>
+<script src="app.js?v=auto1224"></script>
 <script>document.getElementById("jn-hero-post").addEventListener("click",()=>document.getElementById("b-post").click());</script>
 </body>
 </html>
