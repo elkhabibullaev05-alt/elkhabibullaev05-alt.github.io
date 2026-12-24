@@ -347,6 +347,76 @@ body{padding-bottom:76px}.card.wide .wpr{font-size:18px}}
 .cat svg.cic{width:46px;height:46px;filter:drop-shadow(0 2px 3px #0002)}.cat.on svg.cic{outline:2px solid var(--sun);border-radius:50%}@media (max-width:760px){.cat svg.cic{width:40px;height:40px}}
 .sell .si svg,.sellhd .si svg{width:40px;height:40px;display:block}.sell .si{width:40px}
 .aibox{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:linear-gradient(135deg,light-dark(#fff4e6,#2a2218),light-dark(#ffe9f0,#2b1d24));border:1.5px solid light-dark(#ffd6a8,#5a3f22)}.aih{display:flex;align-items:center;gap:8px;font-size:17px}.aiic{font-size:22px}.aimic{min-height:52px;font-size:17px}.aimic.on{background:#111;animation:aipulse 1.2s infinite}@keyframes aipulse{50%{box-shadow:0 0 0 8px #e6394633}}.aiw{display:flex;gap:8px;align-items:stretch}.aiw textarea{flex:1;min-height:48px}.aibox.busy{opacity:.75}.aist{white-space:pre-line}
+
+/* Jarnama mobile-first redesign — presentation only, existing handlers and data retained. */
+:root{--bg:light-dark(#f8f7f4,#161b1b);--card:light-dark(#ffffff,#222929);--ink:light-dark(#222327,#f2f4f2);--muted:light-dark(#64666a,#a9b6b1);--mut:var(--muted);--line:light-dark(#e7e4df,#39423f);--soft:light-dark(#f1efeb,#2c3734);--red:#b51e38;--red2:light-dark(#a91d37,#ff8493);--sun:#f4c86b}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.45}
+body>header{background:var(--bg);color:var(--ink);overflow:visible}
+header svg.sun{display:none}
+header>.wrap{display:flex;flex-direction:column;gap:12px}
+header .top{flex-wrap:nowrap;padding:12px 0 0;gap:8px}
+header .logo{display:flex;align-items:center;gap:5px;color:var(--ink);font:800 28px/1.1 Inter,system-ui,sans-serif;letter-spacing:-1.4px;text-transform:lowercase}
+header .logo::before{content:"J";font:800 20px/1 Inter,sans-serif;display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:11px;color:#fff;background:#b51e38;margin-right:3px}
+header .logo b{color:var(--red2);font-weight:700}
+header .lang{border:1px solid var(--line);background:var(--card)}
+header .lang button{color:var(--mut);font-size:12px;min-height:36px;padding:5px 8px}
+header .lang button.on{background:#b51e38;color:white}
+header .ghost,header .thb{color:var(--ink);background:var(--card);border:1px solid var(--line)}
+header .search{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;box-shadow:none;min-height:50px}
+header .search input{color:var(--ink);font-size:16px;padding:10px}
+header .search .btn{border-radius:11px;min-height:42px}
+.jn-hero{position:relative;isolation:isolate;overflow:hidden;background:#183e39;color:#fff;border-radius:20px;padding:22px 22px 20px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.jn-hero::after{content:"";position:absolute;pointer-events:none;z-index:-1;width:220px;height:220px;border:28px solid #ffffff13;border-radius:50%;right:-52px;bottom:-112px}
+header .jn-hero h1{display:block;color:#fff;font:750 clamp(24px,4vw,38px)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.8px;max-width:20em;margin:0;text-wrap:balance}
+.jn-hero .btn{background:#f4c86b;color:#183e39;border-radius:12px;font-size:13px;white-space:normal}
+header .tools{margin:0;gap:8px}
+header .chip.tool{background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:13px}
+header .cats{padding:0 0 5px;gap:10px}
+header .cat{color:var(--ink);border:1px solid transparent;background:var(--card);border-radius:15px;font-weight:600;box-shadow:0 1px 2px #00000009;padding:9px 5px;min-height:76px;white-space:normal;overflow-wrap:anywhere}
+header .cat.on{border-color:var(--red2);color:var(--red2);background:color-mix(in srgb,var(--red) 6%,var(--card))}
+header .cat.on svg.cic{outline:0}
+header .cat svg.cic{filter:none}
+main.wrap{padding-top:3px}
+.filters .f select,.filters .f input{border:1px solid var(--line)!important;background:var(--card)!important;border-radius:12px}
+.chip{border-radius:12px}
+h2.sec{font-family:Inter,system-ui,sans-serif;letter-spacing:-.35px}
+#grid .card,.strip .card{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+#grid .card .ph,.strip .card .ph{border-radius:0;background:var(--soft)}
+#grid .card .cb,.strip .card .cb{padding:10px}
+#grid .card.top,.strip .card.top{border-color:#e8b450}
+#grid .card.top .ph,.strip .card.top .ph{box-shadow:none}
+#grid .price,.strip .price{font-weight:800;letter-spacing:-.35px}
+.fav{border-radius:50%;background:#fff;height:36px;width:36px;box-shadow:0 2px 7px #0001}
+.fav.on{color:#b51e38}
+dialog{border-radius:22px}
+.btn.red{background:#b51e38;color:#fff}
+@media(max-width:700px){
+ header>.wrap{padding:0 16px;gap:11px}
+ header .top{padding-top:9px;flex-wrap:nowrap}
+ header .logo{font-size:24px;gap:3px;letter-spacing:-1.15px}
+ header .logo::before{width:32px;height:32px;flex-basis:32px;font-size:18px}
+ header .lang button{padding:6px;min-height:34px}
+ .jn-hero{padding:18px;border-radius:18px;gap:13px}
+ header .jn-hero h1{font-size:23px;max-width:17em}
+ header .cats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ header .cat{min-width:0;font-size:11px;min-height:70px;padding:8px 3px;border-radius:13px}
+ header .cat svg.cic{width:35px;height:35px}
+ main.wrap{padding-left:16px;padding-right:16px}
+ .filters{gap:8px;padding-top:8px}
+ #grid{gap:12px}
+ #grid .card .ph{aspect-ratio:4/3}
+ #grid .card .cb{padding:9px}
+ #grid .price{font-size:15px}
+ #grid .ttl{font-size:13px}
+ #grid .meta{font-size:11px}
+ .tabbar{padding:8px 4px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -4px 14px #00000008}
+ .tabbar button{min-height:48px;justify-content:center;gap:5px;color:var(--mut)}
+ .tabbar .tbpost b{background:#b51e38;border-radius:14px;width:44px;height:40px;box-shadow:0 4px 10px #b51e3826}
+ .tabbar .tbpost span{font-size:10px}
+ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){header>.wrap,main.wrap{padding-left:12px;padding-right:12px}header .logo{font-size:20px}header .logo::before{width:28px;height:28px;flex-basis:28px}header .lang button{font-size:11px;padding:5px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}#grid .price{font-size:13px}}
+
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
@@ -362,8 +432,8 @@ body{padding-bottom:76px}.card.wide .wpr{font-size:18px}}
 <button class="btn ghost" id="b-me" data-t="login">Войти</button>
 <button class="btn post" id="b-post" data-t="post">+ Подать объявление</button>
 </div>
-<h1 data-t="h1">Всё для жизни в Кыргызстане: машины, квартиры, работа</h1>
 <form class="search" id="sf"><input id="q" type="search" autocomplete="off" placeholder="Toyota Camry, 2-комнатная в Бишкеке…" aria-label="Поиск"><button class="btn red" data-t="find">Найти</button></form>
+<section class="jn-hero" aria-label="Jarnama"><h1 data-t="h1">Всё для жизни в Кыргызстане: машины, квартиры, работа</h1><button class="btn" type="button" id="jn-hero-post" data-t="post">+ Подать объявление</button></section>
 <div class="tools"><button class="chip tool" id="b-fx" type="button">💱 <span data-t="fxb">Курс валют</span></button><button class="chip tool" id="b-pick" type="button">🚗 <span data-t="pickb">Подбор авто</span></button></div>
 <div class="cats" id="cats"></div>
 </div>
@@ -418,5 +488,6 @@ body{padding-bottom:76px}.card.wide .wpr{font-size:18px}}
 <script src="backend.js?v=store1219"></script>
 <script src="cicons.js"></script>
 <script src="app.js?v=store1219"></script>
+<script>document.getElementById("jn-hero-post").addEventListener("click",()=>document.getElementById("b-post").click());</script>
 </body>
 </html>
